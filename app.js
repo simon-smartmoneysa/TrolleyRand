@@ -1,0 +1,7 @@
+'use strict';
+const products=[{name:'Milk 2 L',prices:[3299,3499,3699]},{name:'Bread 700 g',prices:[1999,1799,1899]},{name:'Rice 2 kg',prices:[3999,4299,3799]},{name:'Eggs 18 pack',prices:[6499,6999,5999]}];
+const stores=['Demo Store A','Demo Store B','Demo Store C'];
+const list=new Map();const el=id=>document.getElementById(id);const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
+products.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;el('product').append(o)});
+function render(){el('list').replaceChildren();let totals=[0,0,0],split=0;for(const [i,q] of list){const p=products[i];p.prices.forEach((v,j)=>totals[j]+=v*q);split+=Math.min(...p.prices)*q;const li=document.createElement('li');li.textContent=p.name+' × '+q+' ';const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{list.delete(i);render()};li.append(b);el('list').append(li)}el('totals').replaceChildren();for(const [name,value] of [...stores.map((s,i)=>[s,totals[i]]),['Cheapest combined basket',split],['Potential saving vs cheapest single store',Math.min(...totals)-split]]){const p=document.createElement('p');p.textContent=name+': '+money(value);el('totals').append(p)}}
+el('add').addEventListener('submit',e=>{e.preventDefault();const i=Number(el('product').value),q=Number(el('qty').value);if(!products[i]||!Number.isInteger(q)||q<1||q>99)return;list.set(i,Math.min(99,(list.get(i)||0)+q));render()});render();
