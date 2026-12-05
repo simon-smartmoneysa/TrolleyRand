@@ -1,0 +1,11 @@
+{
+  "name": "trolleyrand",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
