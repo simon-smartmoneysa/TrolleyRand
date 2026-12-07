@@ -66,3 +66,16 @@ test('shows a useful empty state when search has no matches',async({page})=>{
   await expect(page.locator('#empty-products')).toBeVisible();
   await expect(page.locator('.product-card')).toHaveCount(0);
 });
+
+
+test('downloads a clearly labelled fictional CSV shopping list',async({page})=>{
+  const exportButton=page.getByRole('button',{name:'Download list (CSV)'});
+  await expect(exportButton).toBeDisabled();
+  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.locator('#budget').fill('500');
+  await expect(exportButton).toBeEnabled();
+  const downloadPromise=page.waitForEvent('download');
+  await exportButton.click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('trolleyrand-demo-shopping-list.csv');
+});
