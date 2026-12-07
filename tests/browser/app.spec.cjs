@@ -1,0 +1,51 @@
+const {test,expect}=require('@playwright/test');
+
+test.beforeEach(async({page})=>{
+  await page.goto('/');
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+});
+
+test('renders clearly labelled fictional demo catalogue',async({page})=>{
+  await expect(page.getByText('DEMO MODE · ALL PRICES ARE FICTIONAL')).toBeVisible();
+  await expect(page.locator('.product-card')).toHaveCount(12);
+  await expect(page.getByText('The products, stores and prices below are fictional examples',{exact:false})).toBeVisible();
+});
+
+test('search and category filters narrow the catalogue',async({page})=>{
+  await page.getByRole('searchbox',{name:'Search groceries'}).fill('milk');
+  await expect(page.locator('.product-card')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Fresh full cream milk'})).toBeVisible();
+  await page.getByRole('searchbox',{name:'Search groceries'}).fill('');
+  await page.getByLabel('Filter by category').selectOption('Pantry');
+  await expect(page.locator('.product-card')).toHaveCount(4);
+});
+
+test('adds items, changes quantities and compares store and split totals',async({page})=>{
+  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
+  await expect(page.locator('#basket-count')).toHaveText('2 items');
+  await expect(page.locator('#hero-total')).toContainText('52,98');
+  await expect(page.locator('#split-total')).toContainText('50,98');
+  await page.getByRole('button',{name:'Increase Fresh full cream milk'}).click();
+  await expect(page.locator('#basket-count')).toHaveText('3 items');
+  await expect(page.locator('#hero-items')).toHaveText('3');
+  await expect(page.locator('#split-total')).toContainText('83,97');
+});
+
+test('tracks budget and persists the list in this browser',async({page})=>{
+  await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
+  await page.locator('#budget').fill('10');
+  await expect(page.locator('#budget-message')).toContainText('over');
+  await page.reload();
+  await expect(page.locator('#basket-count')).toHaveText('1 item');
+  await expect(page.locator('#budget')).toHaveValue('10');
+});
+
+test('clear shopping list resets basket totals',async({page})=>{
+  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Clear shopping list'}).click();
+  await expect(page.locator('#basket-count')).toHaveText('0 items');
+  await expect(page.locator('#hero-total')).toContainText('0,00');
+  await expect(page.locator('#basket-empty')).toBeVisible();
+});
