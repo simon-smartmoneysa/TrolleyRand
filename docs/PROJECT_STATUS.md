@@ -25,11 +25,11 @@ TrolleyRand is a South African grocery-list and price-comparison product. The in
 
 The current app is a static browser prototype, not yet the proposed Next.js/Supabase architecture.
 
-- 13 fictional grocery products across five categories, stored in a separate structured catalogue.
+- 14 fictional grocery products across five categories, stored in a separate structured catalogue.
 - Three fictional demo stores with synthetic price observations stored in integer cents, each tagged with source type, licence status and timestamp field.
 - Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, invalid currency amounts, and invalid unit-basis metadata.
 - Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
-- Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk pack variants for a side-by-side comparison.
+- Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk variants plus 350 g and 700 g bread variants for side-by-side comparisons.
 - Product search and category filters.
 - Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
