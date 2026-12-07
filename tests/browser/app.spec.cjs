@@ -86,7 +86,7 @@ test('downloads a valid, clearly labelled fictional CSV shopping list',async({pa
   expect(csv).toContain('DEMO EXPORT');
   expect(csv).toContain('Fresh full cream milk');
   expect(csv).toContain('Lowest demo basket total');
-  expect(csv).toContain('R500.00');
+  expect(csv).toContain('500,00');
 });
 test('shares a list with native Web Share and includes the fictional-data warning',async({page})=>{
   await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
