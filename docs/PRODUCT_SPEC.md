@@ -29,7 +29,7 @@ Help South African households plan grocery shopping, compare trustworthy prices 
 - Until rights are confirmed, use synthetic demonstration data labelled as fictional, or data with a verified licence suitable for this use.
 - Obtain South African legal review of POPIA, consumer disclosures, advertising, electronic commerce, and relevant intellectual-property obligations before public launch.
 
-## Suggested technical architecture (not yet implemented)
+## Data-provider assessment\n\nSee [DATA_PROVIDER_REVIEW.md](DATA_PROVIDER_REVIEW.md). No provider has yet passed the project's upstream data-rights gate. Continue using fictional data until a written licence or verifiable rights basis authorizes commercial display, storage and comparison.\n\n## Suggested technical architecture (not yet implemented)
 
 - Frontend: Next.js, TypeScript, responsive web app.
 - Database and authentication: Supabase Postgres and Auth, subject to plan and privacy review.
