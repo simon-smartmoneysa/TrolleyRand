@@ -31,7 +31,7 @@ The current app is a static browser prototype, not yet the proposed Next.js/Supa
 - Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
 - Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk variants plus 350 g and 700 g bread variants for side-by-side comparisons.
 - Product search and category filters.
-- Multiple named shopping lists with create, switch, rename and delete controls; each list keeps its own items and budget in browser localStorage. Existing single-list saves are migrated on load.\n- Shopping trolley with quantity controls and browser-local persistence.
+- Multiple named shopping lists with create, switch, rename and delete controls; each list keeps its own items and budget in browser localStorage. Existing single-list saves are migrated on load.\n- A Supabase schema migration is prepared for future cross-device list sync, with owner-scoped RLS policies and integer-cent ZAR budgets. It is not applied and no Supabase project exists.\n- Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
 - CSV export with a fictional-data warning.
 - Share-list action: Web Share API when available, clipboard fallback otherwise; shared text includes a fictional-data disclaimer.
