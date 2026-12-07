@@ -49,3 +49,20 @@ test('clear shopping list resets basket totals',async({page})=>{
   await expect(page.locator('#hero-total')).toContainText('0,00');
   await expect(page.locator('#basket-empty')).toBeVisible();
 });
+
+test('fits a narrow mobile viewport without horizontal page overflow',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Find your groceries'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Shopping trolley'})).toBeVisible();
+  const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await expect(page.locator('#basket-count')).toHaveText('1 item');
+});
+
+test('shows a useful empty state when search has no matches',async({page})=>{
+  await page.getByRole('searchbox',{name:'Search groceries'}).fill('not-a-grocery');
+  await expect(page.locator('#empty-products')).toBeVisible();
+  await expect(page.locator('.product-card')).toHaveCount(0);
+});
