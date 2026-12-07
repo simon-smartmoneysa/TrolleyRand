@@ -8,11 +8,13 @@ The staging branch contains a browser-based grocery shopping demo with:
 - A structured, fictional catalogue of 14 grocery products (`catalog.js`).
 - Three fictional demo stores with separate price observations in integer cents, including source type, licence status and timestamp metadata.
 - Product search and category filters.
-- Multiple named shopping lists with create, switch, rename and delete controls, stored in this browser.\n- A local shopping list with quantity controls.
-- A shopping budget and basket comparison.\n- A same-product pack-size comparisons for fictional milk and bread variants, using normalized unit prices.
+- Multiple named shopping lists with create, switch, rename and delete controls, stored in this browser.
+- A local shopping list with quantity controls.
+- A shopping budget and basket comparison.
+- Same-product pack-size comparisons for fictional milk and bread variants, using normalized unit prices.
 - Single-store totals and a lowest-price split-basket estimate.
 
-**All products, retailers and prices are fictional. They are not retailer offers or current market prices.** The list is stored in the current browser only; there are no accounts or cloud sync.
+**All products, retailers and prices are fictional. They are not retailer offers or current market prices.** Lists are stored in the current browser only; there are no accounts or cloud sync.
 
 ## Run locally
 
@@ -30,7 +32,15 @@ Run the basket calculation tests:
 npm test
 ```
 
-## Database preparation\n\nA first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).\n\n## Data-provider rights review\n\nSee [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.\n\n## Release and data safeguards
+## Database preparation
+
+A first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).
+
+## Data-provider rights review
+
+See [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.
+
+## Release and data safeguards
 
 - Application development occurs on `staging`; `main` is reserved for explicitly approved releases.
 - No production release is approved.
