@@ -72,9 +72,35 @@ function renderBasket(){
     const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase '+p.name);plus.disabled=q>=99;plus.onclick=()=>add(id);
     controls.append(minus,qty,plus);li.append(details,controls);root.append(li);
   }
-  el('basket-empty').hidden=itemCount>0;
+  el('basket-empty').hidden=itemCount>0;\n  el('export-list').disabled=itemCount===0;
   el('basket-count').textContent=itemCount+' '+(itemCount===1?'item':'items');
   el('hero-items').textContent=String(itemCount);
+}
+function csvCell(value){
+  const text=String(value);
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+function exportList(){
+  if(!list.size)return;
+  const rows=[
+    ['TrolleyRand shopping list'],
+    ['DEMO EXPORT — all stores and prices are fictional, not live retailer offers'],
+    ['Product','Pack size','Quantity',...stores.map(store=>store+' demo price'), 'Lowest demo line total']
+  ];
+  let grandTotal=0;
+  for(const [id,q] of list){
+    const p=products[id];
+    const lowest=Math.min(...p.prices)*q;
+    grandTotal+=lowest;
+    rows.push([p.name,p.unit,q,...p.prices.map(price=>money(price)),money(lowest)]);
+  }
+  rows.push(['','','','','','','Lowest demo basket total',money(grandTotal)]);
+  rows.push(['Budget (if entered)',el('budget').value?money(Math.round(Number(el('budget').value)*100)):'Not set']);
+  const csv='\\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download='trolleyrand-demo-shopping-list.csv';
+  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 }
 function renderComparison(){
   const result=BasketEngine.compare(products,list,stores.length);
@@ -103,5 +129,5 @@ function render(){renderBasket();renderComparison();save()}
 el('search').addEventListener('input',renderProducts);
 el('category').addEventListener('change',renderProducts);
 el('budget').addEventListener('input',()=>{renderComparison();save()});
-el('clear').addEventListener('click',()=>{list.clear();render()});
+el('clear').addEventListener('click',()=>{list.clear();render()});\nel('export-list').addEventListener('click',exportList);
 load();renderProducts();render();
