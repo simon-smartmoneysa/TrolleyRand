@@ -51,7 +51,7 @@
           <div id="basket-empty" class="basket-empty"><span class="basket-illustration">🛒</span><strong>Your trolley is empty</strong><span>Add a few groceries to get started.</span></div>
           <ul class="basket-list" id="basket-list"></ul>
           <div class="budget-box"><label for="budget">My shopping budget</label><div class="budget-input"><span>R</span><input id="budget" type="number" min="0" max="1000000" step="0.01" placeholder="e.g. 850.00"></div><p id="budget-message">Add a budget to track your spend.</p></div>
-          <button class="text-button" id="clear" type="button">Clear shopping list</button>
+          <div class="list-actions"><button class="export-button" id="export-list" type="button" disabled>Download list (CSV)</button><button class="text-button" id="clear" type="button">Clear shopping list</button></div>
           <p class="storage-note" id="storage" role="status">Your demo list is saved only in this browser.</p>
         </section>
         <section class="panel compare-panel">
