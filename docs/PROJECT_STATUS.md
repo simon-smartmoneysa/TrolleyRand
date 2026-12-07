@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Current staging commit: updated by the unit-price comparison milestone
+Current staging commit: `ce9eabd330c3d218597950141745a98de1048c19`
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
@@ -41,7 +41,7 @@ All stores, products and prices in this prototype are fictional and must never b
 
 ## Quality status
 
-GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/47878633116)
+GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/47879930153)
 
 - Latest verified staging commit at this check: `b11bd9db0c31a86d50a06cd846e20982e5e44e30`.
 - Workflow run for that exact commit completed successfully.
@@ -62,7 +62,7 @@ See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for MVP scope, data/legal gates, architec
 
 Recommended next steps:
 1. Improve the current demo's trustworthiness and test quality: validate CSV contents/format and share cancellation/error states; ensure all totals and labels are unambiguous.
-2. Extend the structured catalogue with validated unit-price metadata so future pack-size comparisons can use a common basis without assuming products are identical.
+2. Add strict product identity and pack-size matching rules before enabling cross-pack comparisons; unit-price display alone does not prove two products are equivalent.
 3. Research legitimate data-provider options and licence conditions without sending emails; do not integrate until commercial rights are verified.
 4. Only after the user approves, plan accounts/database, hosting, and payment sandbox. Keep release and spending decisions gated by explicit approval.
 
