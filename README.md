@@ -8,7 +8,7 @@ The staging branch contains a browser-based grocery shopping demo with:
 - A structured, fictional catalogue of 14 grocery products (`catalog.js`).
 - Three fictional demo stores with separate price observations in integer cents, including source type, licence status and timestamp metadata.
 - Product search and category filters.
-- A local shopping list with quantity controls.
+- Multiple named shopping lists with create, switch, rename and delete controls, stored in this browser.\n- A local shopping list with quantity controls.
 - A shopping budget and basket comparison.\n- A same-product pack-size comparisons for fictional milk and bread variants, using normalized unit prices.
 - Single-store totals and a lowest-price split-basket estimate.
 
