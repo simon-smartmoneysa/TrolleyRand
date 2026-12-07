@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Current staging commit: `025b739c132ad683107d0c42da78df6785600dac`
+Current staging commit: updated by the unit-price comparison milestone
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
@@ -27,7 +27,8 @@ The current app is a static browser prototype, not yet the proposed Next.js/Supa
 
 - 12 fictional grocery products across five categories, stored in a separate structured catalogue.
 - Three fictional demo stores with synthetic price observations stored in integer cents, each tagged with source type, licence status and timestamp field.
-- Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, and invalid currency amounts.
+- Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, invalid currency amounts, and invalid unit-basis metadata.
+- Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
 - Product search and category filters.
 - Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
@@ -42,9 +43,9 @@ All stores, products and prices in this prototype are fictional and must never b
 
 GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/47878633116)
 
-- Latest verified staging commit at this check: `025b739c132ad683107d0c42da78df6785600dac`.
+- Latest verified staging commit at this check: `b11bd9db0c31a86d50a06cd846e20982e5e44e30`.
 - Workflow run for that exact commit completed successfully.
-- The workflow ran the Node unit tests and Playwright browser tests, including tests for catalogue rendering, search/filtering, basket calculations, budget persistence, clear-list behaviour, mobile layout, empty search, CSV download, native sharing, clipboard fallback and disabled empty-list actions.
+- The workflow run `47879449862` completed successfully, including Node unit tests and Playwright browser tests, after the structured catalogue changes. The unit-price feature is being added in the next commit and still requires its own CI run.
 - The automated CSV check confirms the download event and filename; it does not yet validate every exported CSV cell or newline format.
 
 ## Infrastructure and release position
@@ -61,7 +62,7 @@ See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for MVP scope, data/legal gates, architec
 
 Recommended next steps:
 1. Improve the current demo's trustworthiness and test quality: validate CSV contents/format and share cancellation/error states; ensure all totals and labels are unambiguous.
-2. Add a product catalogue/data model that can later accept licensed sources without importing any retailer assets or live data now.
+2. Extend the structured catalogue with validated unit-price metadata so future pack-size comparisons can use a common basis without assuming products are identical.
 3. Research legitimate data-provider options and licence conditions without sending emails; do not integrate until commercial rights are verified.
 4. Only after the user approves, plan accounts/database, hosting, and payment sandbox. Keep release and spending decisions gated by explicit approval.
 
