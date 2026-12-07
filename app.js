@@ -72,7 +72,8 @@ function renderBasket(){
     const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase '+p.name);plus.disabled=q>=99;plus.onclick=()=>add(id);
     controls.append(minus,qty,plus);li.append(details,controls);root.append(li);
   }
-  el('basket-empty').hidden=itemCount>0;\n  el('export-list').disabled=itemCount===0;
+  el('basket-empty').hidden=itemCount>0;
+  el('export-list').disabled=itemCount===0;
   el('basket-count').textContent=itemCount+' '+(itemCount===1?'item':'items');
   el('hero-items').textContent=String(itemCount);
 }
@@ -96,7 +97,8 @@ function exportList(){
   }
   rows.push(['','','','','','','Lowest demo basket total',money(grandTotal)]);
   rows.push(['Budget (if entered)',el('budget').value?money(Math.round(Number(el('budget').value)*100)):'Not set']);
-  const csv='\\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+  const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\
+');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');link.href=url;link.download='trolleyrand-demo-shopping-list.csv';
@@ -129,5 +131,6 @@ function render(){renderBasket();renderComparison();save()}
 el('search').addEventListener('input',renderProducts);
 el('category').addEventListener('change',renderProducts);
 el('budget').addEventListener('input',()=>{renderComparison();save()});
-el('clear').addEventListener('click',()=>{list.clear();render()});\nel('export-list').addEventListener('click',exportList);
+el('clear').addEventListener('click',()=>{list.clear();render()});
+el('export-list').addEventListener('click',exportList);
 load();renderProducts();render();
