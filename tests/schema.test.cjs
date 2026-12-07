@@ -6,7 +6,7 @@ const path=require('node:path');
 const migration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202612070001_initial_shopping_lists.sql'),'utf8');
 
 test('shopping list schema ties list ownership to Supabase auth users',()=>{
-  assert.match(migration,/owner_id uuid not null references auth\.users\(id\) on delete cascade/i);
+  assert.match(migration,/owner_id uuid not null default auth\.uid\(\) references auth\.users\(id\) on delete cascade/i);
   assert.match(migration,/alter table public\.shopping_lists enable row level security/i);
   assert.match(migration,/owner_id = \(select auth\.uid\(\)\)/i);
 });
