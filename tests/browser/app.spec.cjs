@@ -79,3 +79,34 @@ test('downloads a clearly labelled fictional CSV shopping list',async({page})=>{
   const download=await downloadPromise;
   expect(download.suggestedFilename()).toBe('trolleyrand-demo-shopping-list.csv');
 });
+
+test('shares a list with native Web Share and includes the fictional-data warning',async({page})=>{
+  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.evaluate(()=>{
+    window.__sharedPayload=null;
+    navigator.share=async payload=>{window.__sharedPayload=payload};
+  });
+  await page.getByRole('button',{name:'Share list'}).click();
+  const payload=await page.evaluate(()=>window.__sharedPayload);
+  expect(payload.title).toBe('My TrolleyRand shopping list');
+  expect(payload.text).toContain('Fresh full cream milk (2 L) × 1');
+  expect(payload.text).toContain('DEMO ONLY');
+  await expect(page.locator('#share-status')).toHaveText('Shopping list shared.');
+});
+
+test('copies a list when native Web Share is unavailable',async({page})=>{
+  await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedText=value}}});
+  });
+  await page.getByRole('button',{name:'Share list'}).click();
+  const copied=await page.evaluate(()=>window.__copiedText);
+  expect(copied).toContain('Brown sandwich bread (700 g) × 1');
+  expect(copied).toContain('DEMO ONLY');
+  await expect(page.locator('#share-status')).toContainText('copied');
+});
+
+test('share and CSV actions are disabled for an empty trolley',async({page})=>{
+  await expect(page.getByRole('button',{name:'Share list'})).toBeDisabled();
+});
