@@ -18,7 +18,8 @@
     [9,'Sunflower oil','2 L','Pantry','🫒',[4999,4799,5299],{amount:2,unit:'L',baseAmount:1,baseUnit:'L'}],
     [10,'Dishwashing liquid','750 ml','Household','🧴',[2499,2699,2399],{amount:750,unit:'ml',baseAmount:1000,baseUnit:'L'}],
     [11,'Toilet paper','9 rolls','Household','🧻',[6999,7299,6799],{amount:9,unit:'roll',baseAmount:1,baseUnit:'roll'}],
-    [12,'Fresh full cream milk','1 L','Dairy & eggs','🥛',[1749,1699,1849],{amount:1,unit:'L',baseAmount:1,baseUnit:'L'},'demo-family-000']
+    [12,'Fresh full cream milk','1 L','Dairy & eggs','🥛',[1749,1699,1849],{amount:1,unit:'L',baseAmount:1,baseUnit:'L'},'demo-family-000'],
+    [13,'Brown sandwich bread','350 g','Bakery','🍞',[1099,999,1199],{amount:350,unit:'g',baseAmount:1000,baseUnit:'kg'},'demo-family-001']
   ];
   const products=rawProducts.map(([id,name,unit,category,emoji,prices,unitBasis,comparisonGroupId])=>({
     id,sku:'demo-'+String(id).padStart(3,'0'),comparisonGroupId:comparisonGroupId||'demo-family-'+String(id).padStart(3,'0'),name,packLabel:unit,category,emoji,unitBasis,
