@@ -38,11 +38,15 @@
       if(!data||data.schemaVersion!==1||data.mode!=='synthetic_demo'||data.currency!=='ZAR'||!Array.isArray(data.stores)||!Array.isArray(data.products))return false;
       const storeIds=new Set(data.stores.map(s=>s.id));
       if(storeIds.size!==data.stores.length)return false;
-      const productIds=new Set();
+      const productIds=new Set(),familyDefinitions=new Map();
       for(const p of data.products){
         if(!Number.isInteger(p.id)||productIds.has(p.id)||!p.name||!p.packLabel||typeof p.comparisonGroupId!=='string'||!p.comparisonGroupId.trim()||!Array.isArray(p.priceObservations)||!p.unitBasis)return false;
         const b=p.unitBasis,allowed={g:['kg',1000],kg:['kg',1],ml:['L',1000],L:['L',1],each:['each',1],roll:['roll',1]};
         if(!Number.isFinite(b.amount)||b.amount<=0||!allowed[b.unit]||b.baseUnit!==allowed[b.unit][0]||b.baseAmount!==allowed[b.unit][1])return false;
+        const familyIdentity={name:p.name,category:p.category,baseUnit:b.baseUnit};
+        const priorFamily=familyDefinitions.get(p.comparisonGroupId);
+        if(priorFamily&&(priorFamily.name!==familyIdentity.name||priorFamily.category!==familyIdentity.category||priorFamily.baseUnit!==familyIdentity.baseUnit))return false;
+        familyDefinitions.set(p.comparisonGroupId,familyIdentity);
         productIds.add(p.id);
         const seen=new Set();
         for(const price of p.priceObservations){
