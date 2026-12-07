@@ -25,7 +25,7 @@ test('search and category filters narrow the catalogue',async({page})=>{
 
 test('adds items, changes quantities and compares store and split totals',async({page})=>{
   await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
-  await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
+  await page.getByRole('button',{name:'Add Brown sandwich bread 700 g to trolley'}).click();
   await expect(page.locator('#basket-count')).toHaveText('2 items');
   await expect(page.locator('#hero-total')).toContainText('52,98');
   await expect(page.locator('#split-total')).toContainText('50,98');
@@ -36,7 +36,7 @@ test('adds items, changes quantities and compares store and split totals',async(
 });
 
 test('tracks budget and persists the list in this browser',async({page})=>{
-  await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
+  await page.getByRole('button',{name:'Add Brown sandwich bread 700 g to trolley'}).click();
   await page.locator('#budget').fill('10');
   await expect(page.locator('#budget-message')).toContainText('over');
   await page.reload();
@@ -105,7 +105,7 @@ test('shares a list with native Web Share and includes the fictional-data warnin
 });
 
 test('copies a list when native Web Share is unavailable',async({page})=>{
-  await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
+  await page.getByRole('button',{name:'Add Brown sandwich bread 700 g to trolley'}).click();
   await page.evaluate(()=>{
     Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedText=value}}});
