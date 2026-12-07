@@ -73,7 +73,7 @@ test('only compares pack sizes within an explicitly shared product family and un
   otherPack.sku='demo-099';
   otherPack.packLabel='1 L';
   otherPack.unitBasis={amount:1,unit:'L',baseAmount:1,baseUnit:'L'};
-  otherPack.priceObservations=otherPack.priceObservations.map(price=>({...price,amountCents:price.amountCents/2}));
+  otherPack.priceObservations=otherPack.priceObservations.map(price=>({...price,amountCents:Math.floor(price.amountCents/2)}));
   data.products.push(otherPack);
   assert.equal(validate(data),true);
   assert.deepEqual(findComparableProducts(data,0).map(product=>product.id),[0,99]);
