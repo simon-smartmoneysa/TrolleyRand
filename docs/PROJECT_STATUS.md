@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Pack-size comparisons for milk and bread verified by CI run `47911768036` on commit `cdc79bc1d56634a584b39a9491ebcb65f429daf4`.
+Pack-size comparisons and browser-local multiple lists verified by CI run `47912052823` on commit `13d6cd4a22ea85971a245cdd762af80a81a8a84b`.
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
@@ -31,7 +31,7 @@ The current app is a static browser prototype, not yet the proposed Next.js/Supa
 - Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
 - Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk variants plus 350 g and 700 g bread variants for side-by-side comparisons.
 - Product search and category filters.
-- Shopping trolley with quantity controls and browser-local persistence.
+- Multiple named shopping lists with create, switch, rename and delete controls; each list keeps its own items and budget in browser localStorage. Existing single-list saves are migrated on load.\n- Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
 - CSV export with a fictional-data warning.
 - Share-list action: Web Share API when available, clipboard fallback otherwise; shared text includes a fictional-data disclaimer.
