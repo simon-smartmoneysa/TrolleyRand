@@ -1,2 +1,39 @@
 # TrolleyRand
-Private development project for trolleyrand.co.za. Production is not approved. Application development occurs on staging. No live payments or unlicensed data. Public release requires explicit approval, data rights review, privacy and security testing.
+
+Private development project for [trolleyrand.co.za](https://trolleyrand.co.za).
+
+## Current prototype
+
+The staging branch contains a browser-based grocery shopping demo with:
+- A fictional catalogue of 12 grocery products.
+- Three fictional demo stores and synthetic prices.
+- Product search and category filters.
+- A local shopping list with quantity controls.
+- A shopping budget and basket comparison.
+- Single-store totals and a lowest-price split-basket estimate.
+
+**All products, retailers and prices are fictional. They are not retailer offers or current market prices.** The list is stored in the current browser only; there are no accounts or cloud sync.
+
+## Run locally
+
+Requires Node.js 20+ for the test suite. To preview the static app, run a local web server from the repository root, for example:
+
+```bash
+python3 -m http.server 4173
+```
+
+Then open http://localhost:4173.
+
+Run the basket calculation tests:
+
+```bash
+npm test
+```
+
+## Release and data safeguards
+
+- Application development occurs on `staging`; `main` is reserved for explicitly approved releases.
+- No production release is approved.
+- No live payments, user accounts, retailer integrations or unlicensed data.
+- Do not scrape retailer websites or apps without permission.
+- Public release requires explicit approval, data rights review, privacy and security testing, and confirmation that the hosting plan permits the intended use.
