@@ -1,1 +1,74 @@
-<!doctype html><html lang="en-ZA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TrolleyRand — staging</title><style>body{font:16px system-ui;background:#f4f7f3;color:#17352a;margin:auto;max-width:720px;padding:24px}section{background:white;padding:20px;border-radius:16px;margin:16px 0}button,input,select{font:inherit;padding:10px;margin:4px;max-width:90%}button{background:#176747;color:white;border:0;border-radius:8px}li{padding:10px}small{color:#53665e}</style><h1>TrolleyRand</h1><p>Make every rand count</p><p>Private development prototype · fictional prices, not retailer offers.</p><section><h2>Shopping list</h2><label>Search groceries <input id="search" type="search" placeholder="Search products"></label><label>Category <select id="category"><option value="">All categories</option><option>Dairy</option><option>Bakery</option><option>Pantry</option><option>Produce</option></select></label><form id="add"><label>Product <select id="product"></select></label><label>Quantity <input id="qty" type="number" min="1" max="99" value="1" required></label><button>Add</button></form><ul id="list"></ul><button id="clear" type="button">Clear list</button><p id="storage" role="status"></p></section><section><h2>Basket comparison</h2><label>Budget (R) <input id="budget" type="number" min="0" max="1000000" step="0.01" placeholder="Optional"></label><div id="totals" aria-live="polite"></div><small>Demo stores only. Excludes travel costs. No live data or payments.</small></section><script src="engine.js" defer></script><script src="app.js" defer></script></html>
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#173f32">
+  <meta name="description" content="Plan a grocery basket and compare fictional demonstration prices with TrolleyRand.">
+  <title>TrolleyRand — Make every rand count</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="demo-ribbon"><span class="dot"></span> DEMO MODE · ALL PRICES ARE FICTIONAL</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="TrolleyRand home"><span class="brand-mark">T</span><span>Trolley<span class="brand-accent">Rand</span><small>MAKE EVERY RAND COUNT</small></span></a>
+    <div class="header-note">A smarter way to plan your shop <span>🇿🇦</span></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR SHOPPING, YOUR BUDGET</p>
+        <h1>Make your grocery<br><em>rand go further.</em></h1>
+        <p class="hero-description">Build your basket, keep an eye on your budget and see how the numbers compare across our demo stores.</p>
+        <a class="hero-link" href="#shop">Start building your basket <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-top"><span>YOUR BASKET AT A GLANCE</span><span class="sparkle">✳</span></div>
+        <div class="hero-total" id="hero-total">R0.00</div>
+        <div class="hero-caption">Cheapest single-store total</div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat"><span>Items in your trolley</span><strong id="hero-items">0</strong></div>
+        <div class="hero-stat"><span>Demo stores compared</span><strong>3</strong></div>
+      </div>
+    </section>
+    <section class="notice" aria-label="Demonstration data notice"><span class="notice-icon">ⓘ</span><p><strong>Just a demo, for now.</strong> The products, stores and prices below are fictional examples created to test the shopping experience. They are not real retailer offers or current market prices.</p></section>
+    <div class="workspace" id="shop">
+      <section class="catalog panel">
+        <div class="section-heading"><div><p class="eyebrow">THE DEMO CATALOGUE</p><h2>Find your groceries</h2></div><span class="count-pill" id="product-count">0 products</span></div>
+        <div class="filters">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search milk, bread, rice..." autocomplete="off" aria-label="Search groceries"></label>
+          <label class="select-wrap"><span class="sr-only">Filter by category</span><select id="category"><option value="">All categories</option><option value="Dairy & eggs">Dairy & eggs</option><option value="Bakery">Bakery</option><option value="Fruit & veg">Fruit & veg</option><option value="Pantry">Pantry</option><option value="Household">Household</option></select></label>
+        </div>
+        <div class="product-grid" id="products" aria-live="polite"></div>
+        <p class="empty-state" id="empty-products" hidden>No products match that search. Try another name or category.</p>
+      </section>
+      <aside class="side-column">
+        <section class="panel trolley-panel">
+          <div class="section-heading"><div><p class="eyebrow">YOUR LIST</p><h2>Shopping trolley</h2></div><span class="count-pill" id="basket-count">0 items</span></div>
+          <div id="basket-empty" class="basket-empty"><span class="basket-illustration">🛒</span><strong>Your trolley is empty</strong><span>Add a few groceries to get started.</span></div>
+          <ul class="basket-list" id="basket-list"></ul>
+          <div class="budget-box"><label for="budget">My shopping budget</label><div class="budget-input"><span>R</span><input id="budget" type="number" min="0" max="1000000" step="0.01" placeholder="e.g. 850.00"></div><p id="budget-message">Add a budget to track your spend.</p></div>
+          <button class="text-button" id="clear" type="button">Clear shopping list</button>
+          <p class="storage-note" id="storage" role="status">Your demo list is saved only in this browser.</p>
+        </section>
+        <section class="panel compare-panel">
+          <div class="section-heading"><div><p class="eyebrow">THE NUMBERS</p><h2>Basket comparison</h2></div><span class="compare-icon">↗</span></div>
+          <p class="compare-intro">See what your current trolley would cost at each fictional store.</p>
+          <div id="store-totals" class="store-totals"></div>
+          <div class="split-result"><div><span class="split-label">Lowest possible split basket</span><strong id="split-total">R0.00</strong></div><span class="split-tag">MIX & MATCH</span></div>
+          <p class="saving-line" id="saving-line">Add groceries to see the comparison.</p>
+          <p class="comparison-footnote">Split basket assumes every item is available at each demo store. Travel costs are excluded.</p>
+        </section>
+      </aside>
+    </div>
+    <section class="how-it-works">
+      <p class="eyebrow">BUILT AROUND REAL LIFE</p><h2>Small choices. Better shopping.</h2>
+      <div class="benefit-grid"><article><span>01</span><h3>Build your basket</h3><p>Add the groceries you need and adjust quantities as you go.</p></article><article><span>02</span><h3>Set your budget</h3><p>Keep your planned spend visible while you put your list together.</p></article><article><span>03</span><h3>Compare the cost</h3><p>Explore single-store and split-basket totals using demo prices.</p></article></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">T</span><span>Trolley<span class="brand-accent">Rand</span><small>MAKE EVERY RAND COUNT</small></span></a><p>Private prototype · Demonstration data only · Not affiliated with any retailer.</p></footer>
+</body>
+</html>
