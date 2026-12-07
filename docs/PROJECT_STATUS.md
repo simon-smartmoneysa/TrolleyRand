@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Current staging commit: product-family matching update in progress
+Current staging commit: fictional milk pack-size comparison implementation in progress
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
@@ -25,11 +25,11 @@ TrolleyRand is a South African grocery-list and price-comparison product. The in
 
 The current app is a static browser prototype, not yet the proposed Next.js/Supabase architecture.
 
-- 12 fictional grocery products across five categories, stored in a separate structured catalogue.
+- 13 fictional grocery products across five categories, stored in a separate structured catalogue.
 - Three fictional demo stores with synthetic price observations stored in integer cents, each tagged with source type, licence status and timestamp field.
 - Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, invalid currency amounts, and invalid unit-basis metadata.
 - Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
-- Each product has a distinct product-family identity. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; no cross-family matching by similar names or category.
+- Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk pack variants for a side-by-side comparison.
 - Product search and category filters.
 - Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
@@ -63,7 +63,7 @@ See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for MVP scope, data/legal gates, architec
 
 Recommended next steps:
 1. Improve the current demo's trustworthiness and test quality: validate CSV contents/format and share cancellation/error states; ensure all totals and labels are unambiguous.
-2. Add more realistic synthetic pack-size variants within the same explicit product family and surface their comparison in the interface, with tests for identity mismatches.
+2. Extend the same-family pack-size comparison to additional suitable demo products, with unit and browser coverage.
 3. Research legitimate data-provider options and licence conditions without sending emails; do not integrate until commercial rights are verified.
 4. Only after the user approves, plan accounts/database, hosting, and payment sandbox. Keep release and spending decisions gated by explicit approval.
 
