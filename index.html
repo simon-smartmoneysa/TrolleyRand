@@ -49,6 +49,12 @@
       <aside class="side-column">
         <section class="panel trolley-panel">
           <div class="section-heading"><div><p class="eyebrow">YOUR LIST</p><h2>Shopping trolley</h2></div><span class="count-pill" id="basket-count">0 items</span></div>
+          <div class="list-manager">
+            <label for="list-select">Your saved lists</label>
+            <div class="list-select-row"><select id="list-select" aria-label="Choose shopping list"></select><button id="new-list" type="button">New list</button></div>
+            <div class="list-name-row"><input id="list-name" type="text" maxlength="40" aria-label="Shopping list name"><button id="save-list-name" type="button">Save name</button><button id="delete-list" type="button">Delete</button></div>
+            <p id="list-status" role="status" aria-live="polite"></p>
+          </div>
           <div id="basket-empty" class="basket-empty"><span class="basket-illustration">🛒</span><strong>Your trolley is empty</strong><span>Add a few groceries to get started.</span></div>
           <ul class="basket-list" id="basket-list"></ul>
           <div class="budget-box"><label for="budget">My shopping budget</label><div class="budget-input"><span>R</span><input id="budget" type="number" min="0" max="1000000" step="0.01" placeholder="e.g. 850.00"></div><p id="budget-message">Add a budget to track your spend.</p></div>
