@@ -1,20 +1,8 @@
 'use strict';
 
-const products = [
-  {id:0,name:'Fresh full cream milk',unit:'2 L',category:'Dairy & eggs',emoji:'🥛',prices:[3299,3499,3699]},
-  {id:1,name:'Brown sandwich bread',unit:'700 g',category:'Bakery',emoji:'🍞',prices:[1999,1799,1899]},
-  {id:2,name:'Long grain rice',unit:'2 kg',category:'Pantry',emoji:'🍚',prices:[3999,4299,3799]},
-  {id:3,name:'Large eggs',unit:'18 pack',category:'Dairy & eggs',emoji:'🥚',prices:[6499,6999,5999]},
-  {id:4,name:'Red apples',unit:'1 kg',category:'Fruit & veg',emoji:'🍎',prices:[2499,2299,2599]},
-  {id:5,name:'Penne pasta',unit:'500 g',category:'Pantry',emoji:'🍝',prices:[1799,1999,1699]},
-  {id:6,name:'Cheddar cheese',unit:'400 g',category:'Dairy & eggs',emoji:'🧀',prices:[5799,5499,5999]},
-  {id:7,name:'Bananas',unit:'1 kg',category:'Fruit & veg',emoji:'🍌',prices:[2199,2399,1999]},
-  {id:8,name:'Rolled oats',unit:'1 kg',category:'Pantry',emoji:'🥣',prices:[3299,3599,3199]},
-  {id:9,name:'Sunflower oil',unit:'2 L',category:'Pantry',emoji:'🫒',prices:[4999,4799,5299]},
-  {id:10,name:'Dishwashing liquid',unit:'750 ml',category:'Household',emoji:'🧴',prices:[2499,2699,2399]},
-  {id:11,name:'Toilet paper',unit:'9 rolls',category:'Household',emoji:'🧻',prices:[6999,7299,6799]}
-];
-const stores=['Demo Market','Everyday Foods','Value Basket'];
+const catalogue=TrolleyRandCatalogue.catalogue;
+const products=TrolleyRandCatalogue.toAppProducts(catalogue);
+const stores=catalogue.stores.map(store=>store.name);
 const list=new Map();
 const el=id=>document.getElementById(id);
 const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
