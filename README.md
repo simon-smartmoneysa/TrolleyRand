@@ -30,7 +30,7 @@ Run the basket calculation tests:
 npm test
 ```
 
-## Data-provider rights review\n\nSee [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.\n\n## Release and data safeguards
+## Database preparation\n\nA first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).\n\n## Data-provider rights review\n\nSee [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.\n\n## Release and data safeguards
 
 - Application development occurs on `staging`; `main` is reserved for explicitly approved releases.
 - No production release is approved.
