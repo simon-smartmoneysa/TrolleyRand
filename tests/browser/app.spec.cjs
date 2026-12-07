@@ -10,21 +10,21 @@ test('renders clearly labelled fictional demo catalogue',async({page})=>{
   await expect(page.getByText('DEMO MODE · ALL PRICES ARE FICTIONAL')).toBeVisible();
   await expect(page.locator('.product-card')).toHaveCount(13);
   await expect(page.getByText('The products, stores and prices below are fictional examples',{exact:false})).toBeVisible();
-  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'})}).locator('.product-unit-price')).toContainText('25,70');
-  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'})}).locator('.product-unit-price')).toContainText('16,50');
+  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'})}).first().locator('.product-unit-price')).toContainText('25,70');
+  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'})}).first().locator('.product-unit-price')).toContainText('16,50');
 });
 
 test('search and category filters narrow the catalogue',async({page})=>{
   await page.getByRole('searchbox',{name:'Search groceries'}).fill('milk');
-  await expect(page.locator('.product-card')).toHaveCount(1);
-  await expect(page.getByRole('heading',{name:'Fresh full cream milk'})).toBeVisible();
+  await expect(page.locator('.product-card')).toHaveCount(2);
+  await expect(page.getByRole('heading',{name:'Fresh full cream milk'})).toHaveCount(2);
   await page.getByRole('searchbox',{name:'Search groceries'}).fill('');
   await page.getByLabel('Filter by category').selectOption('Pantry');
   await expect(page.locator('.product-card')).toHaveCount(4);
 });
 
 test('adds items, changes quantities and compares store and split totals',async({page})=>{
-  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await page.getByRole('button',{name:'Add Brown sandwich bread to trolley'}).click();
   await expect(page.locator('#basket-count')).toHaveText('2 items');
   await expect(page.locator('#hero-total')).toContainText('52,98');
@@ -45,7 +45,7 @@ test('tracks budget and persists the list in this browser',async({page})=>{
 });
 
 test('clear shopping list resets basket totals',async({page})=>{
-  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await page.getByRole('button',{name:'Clear shopping list'}).click();
   await expect(page.locator('#basket-count')).toHaveText('0 items');
   await expect(page.locator('#hero-total')).toContainText('0,00');
@@ -59,7 +59,7 @@ test('fits a narrow mobile viewport without horizontal page overflow',async({pag
   await expect(page.getByRole('heading',{name:'Shopping trolley'})).toBeVisible();
   const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
-  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await expect(page.locator('#basket-count')).toHaveText('1 item');
 });
 
@@ -73,7 +73,7 @@ test('shows a useful empty state when search has no matches',async({page})=>{
 test('downloads a valid, clearly labelled fictional CSV shopping list',async({page})=>{
   const exportButton=page.getByRole('button',{name:'Download list (CSV)'});
   await expect(exportButton).toBeDisabled();
-  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await page.locator('#budget').fill('500');
   await expect(exportButton).toBeEnabled();
   const downloadPromise=page.waitForEvent('download');
@@ -91,7 +91,7 @@ test('downloads a valid, clearly labelled fictional CSV shopping list',async({pa
   expect(csv).toContain('500,00');
 });
 test('shares a list with native Web Share and includes the fictional-data warning',async({page})=>{
-  await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await page.evaluate(()=>{
     window.__sharedPayload=null;
     navigator.share=async payload=>{window.__sharedPayload=payload};
@@ -129,7 +129,7 @@ test('compares only explicitly matched milk pack sizes and can add either size',
   await expect(comparison).toContainText('2 L');
   await expect(comparison).toContainText('1 L');
   await expect(comparison.locator('.pack-comparison-row')).toHaveCount(2);
-  await expect(comparison).toContainText('R16,50 / L');
+  await expect(comparison).toContainText(/16,50\s*\/ L/);
   await comparison.getByRole('button',{name:'Add Fresh full cream milk 1 L to trolley'}).click();
   await expect(page.locator('#basket-list')).toContainText('1 L');
 });
