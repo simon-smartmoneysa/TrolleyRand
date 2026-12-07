@@ -39,7 +39,7 @@ function renderProducts(){
     const unitPrice=document.createElement('div');unitPrice.className='product-unit-price';unitPrice.textContent='From '+money(Math.min(...p.unitPrices))+' / '+p.unitPriceUnit;
     const row=document.createElement('div');row.className='product-price-row';
     const price=document.createElement('span');price.className='product-price';price.textContent='From '+money(Math.min(...p.prices));
-    const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add '+p.name+' to trolley');btn.addEventListener('click',()=>add(p.id));
+    const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add '+p.name+' '+p.unit+' to trolley');btn.addEventListener('click',()=>add(p.id));
     row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);
     const comparable=TrolleyRandCatalogue.findComparableProducts(catalogue,p.id);
     if(comparable.length>1){
