@@ -146,3 +146,45 @@ test('compares bread pack sizes within the bread family',async({page})=>{
   await comparison.getByRole('button',{name:'Add Brown sandwich bread 350 g to trolley'}).click();
   await expect(page.locator('#basket-list')).toContainText('350 g');
 });
+
+
+test('creates, switches, renames and deletes separate browser-local shopping lists',async({page})=>{
+  await page.getByRole('button',{name:'Add Brown sandwich bread 700 g to trolley'}).click();
+  await page.locator('#budget').fill('150');
+  await page.getByRole('button',{name:'New list'}).click();
+  await expect(page.locator('#basket-count')).toHaveText('0 items');
+  await expect(page.locator('#list-select option')).toHaveCount(2);
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
+  await page.locator('#budget').fill('300');
+  const select=page.getByLabel('Choose shopping list');
+  await select.selectOption({label:'My shopping list'});
+  await expect(page.locator('#basket-list')).toContainText('700 g');
+  await expect(page.locator('#basket-list')).not.toContainText('2 L');
+  await expect(page.locator('#budget')).toHaveValue('150');
+  await select.selectOption({label:'Shopping list 2'});
+  await expect(page.locator('#basket-list')).toContainText('2 L');
+  await expect(page.locator('#budget')).toHaveValue('300');
+  await page.locator('#list-name').fill('Weekend shop');
+  await page.getByRole('button',{name:'Save name'}).click();
+  await expect(select.locator('option:checked')).toHaveText('Weekend shop');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Delete'}).click();
+  await expect(page.locator('#list-select option')).toHaveCount(1);
+  await expect(page.locator('#basket-list')).toContainText('700 g');
+});
+
+test('restores multiple lists after reload and migrates an older single-list save',async({page})=>{
+  await page.getByRole('button',{name:'New list'}).click();
+  await page.getByRole('button',{name:'Add Fresh full cream milk 1 L to trolley'}).click();
+  await page.reload();
+  await expect(page.locator('#basket-list')).toContainText('1 L');
+  await expect(page.locator('#list-select option')).toHaveCount(2);
+  await page.evaluate(()=>{
+    localStorage.setItem('trolleyrand.demo.v2',JSON.stringify({items:[[1,2]],budget:'450'}));
+  });
+  await page.reload();
+  await expect(page.locator('#basket-count')).toHaveText('2 items');
+  await expect(page.locator('#basket-list')).toContainText('700 g');
+  await expect(page.locator('#budget')).toHaveValue('450');
+  await expect(page.locator('#list-select option')).toHaveCount(1);
+});
