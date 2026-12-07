@@ -10,7 +10,7 @@ test('catalogue is explicitly synthetic South African rand demo data',()=>{
 });
 
 test('every product has one integer-cent observation per demo store',()=>{
-  assert.equal(catalogue.products.length,13);
+  assert.equal(catalogue.products.length,14);
   for(const product of catalogue.products){
     assert.equal(product.priceObservations.length,catalogue.stores.length);
     assert.deepEqual(new Set(product.priceObservations.map(price=>price.storeId)).size,catalogue.stores.length);
@@ -26,7 +26,7 @@ test('every product has one integer-cent observation per demo store',()=>{
 
 test('adapter preserves existing app product shape and store ordering',()=>{
   const products=toAppProducts(catalogue);
-  assert.equal(products.length,13);
+  assert.equal(products.length,14);
   assert.deepEqual(products[0].prices,[3299,3499,3699]);
   assert.equal(products[0].unit,'2 L');
   assert.equal(products[0].unitPriceUnit,'L');
@@ -97,4 +97,13 @@ test('built-in milk pack sizes compare only within the same family with normaliz
   assert.deepEqual(variants.map(product=>product.unitPriceUnit),['L','L']);
   assert.deepEqual(variants.map(product=>product.unitPrices),[[1650,1750,1850],[1749,1699,1849]]);
   assert.deepEqual(findComparableProducts(catalogue,12).map(product=>product.id),[0,12]);
+});
+
+
+test('built-in bread pack sizes compare only within the bread family',()=>{
+  const variants=findComparableProducts(catalogue,1);
+  assert.deepEqual(variants.map(product=>product.packLabel),['700 g','350 g']);
+  assert.deepEqual(variants.map(product=>product.unitPriceUnit),['kg','kg']);
+  assert.deepEqual(variants.map(product=>product.unitPrices),[[2856,2570,2713],[3140,2854,3426]]);
+  assert.deepEqual(findComparableProducts(catalogue,13).map(product=>product.id),[1,13]);
 });
