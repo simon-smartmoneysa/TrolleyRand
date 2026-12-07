@@ -4,7 +4,7 @@
 
 create table if not exists public.shopping_lists (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users(id) on delete cascade,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 40),
   budget_cents bigint null check (budget_cents is null or budget_cents between 0 and 100000000),
   currency text not null default 'ZAR' check (currency = 'ZAR'),
