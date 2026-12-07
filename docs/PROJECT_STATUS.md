@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Current staging commit: `ce9eabd330c3d218597950141745a98de1048c19`
+Current staging commit: product-family matching update in progress
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
@@ -29,6 +29,7 @@ The current app is a static browser prototype, not yet the proposed Next.js/Supa
 - Three fictional demo stores with synthetic price observations stored in integer cents, each tagged with source type, licence status and timestamp field.
 - Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, invalid currency amounts, and invalid unit-basis metadata.
 - Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
+- Each product has a distinct product-family identity. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; no cross-family matching by similar names or category.
 - Product search and category filters.
 - Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
@@ -41,11 +42,11 @@ All stores, products and prices in this prototype are fictional and must never b
 
 ## Quality status
 
-GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/47879930153)
+GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneysa/TrolleyRand/actions)
 
 - Latest verified staging commit at this check: `b11bd9db0c31a86d50a06cd846e20982e5e44e30`.
 - Workflow run for that exact commit completed successfully.
-- The workflow run `47879449862` completed successfully, including Node unit tests and Playwright browser tests, after the structured catalogue changes. The unit-price feature is being added in the next commit and still requires its own CI run.
+- Workflow run `47879930153` passed Node unit tests but failed one browser assertion because the test expected a regular space where South African currency formatting uses a non-breaking space. The assertion is being corrected; 10 of 11 browser tests passed.
 - The automated CSV check confirms the download event and filename; it does not yet validate every exported CSV cell or newline format.
 
 ## Infrastructure and release position
@@ -62,7 +63,7 @@ See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for MVP scope, data/legal gates, architec
 
 Recommended next steps:
 1. Improve the current demo's trustworthiness and test quality: validate CSV contents/format and share cancellation/error states; ensure all totals and labels are unambiguous.
-2. Add strict product identity and pack-size matching rules before enabling cross-pack comparisons; unit-price display alone does not prove two products are equivalent.
+2. Add more realistic synthetic pack-size variants within the same explicit product family and surface their comparison in the interface, with tests for identity mismatches.
 3. Research legitimate data-provider options and licence conditions without sending emails; do not integrate until commercial rights are verified.
 4. Only after the user approves, plan accounts/database, hosting, and payment sandbox. Keep release and spending decisions gated by explicit approval.
 
