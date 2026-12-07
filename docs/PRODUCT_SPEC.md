@@ -68,7 +68,8 @@ Price observations should retain source, captured_at, currency, pack size, and l
 1. Inspect the actual repository and establish the application scaffold.
 2. Implement and test the local shopping-list and basket-calculation MVP using clearly fictional seed data.
 3. Add database migrations and row-level security; test with separate users before enabling accounts.
-4. Continue data-provider permission research without sending emails.
-5. Build a provider adapter only after the applicable licence and permitted fields are verified.
-6. Add payment sandbox only after the core product and subscription terms are defined.
-7. Verify Vercel plan eligibility and deployment configuration before creating a hosted staging environment.
+4. Build the shopping application first using fictional demonstration prices. This lets us develop something users can actually test without waiting for retailer data agreements.
+5. Continue data-provider permission research without sending emails.
+6. Build a provider adapter only after the applicable licence and permitted fields are verified.
+7. Add payment sandbox only after the core product and subscription terms are defined.
+8. Verify Vercel plan eligibility and deployment configuration before creating a hosted staging environment.
