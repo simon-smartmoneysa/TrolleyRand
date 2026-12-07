@@ -20,7 +20,7 @@
     [11,'Toilet paper','9 rolls','Household','🧻',[6999,7299,6799],{amount:9,unit:'roll',baseAmount:1,baseUnit:'roll'}]
   ];
   const products=rawProducts.map(([id,name,unit,category,emoji,prices,unitBasis])=>({
-    id,sku:'demo-'+String(id).padStart(3,'0'),name,packLabel:unit,category,emoji,unitBasis,
+    id,sku:'demo-'+String(id).padStart(3,'0'),comparisonGroupId:'demo-family-'+String(id).padStart(3,'0'),name,packLabel:unit,category,emoji,unitBasis,
     priceObservations:prices.map((amountCents,index)=>({
       storeId:stores[index].id,amountCents,currency:'ZAR',
       sourceType:'synthetic_demo',sourceLabel:'Fictional demonstration data',
@@ -40,7 +40,7 @@
       if(storeIds.size!==data.stores.length)return false;
       const productIds=new Set();
       for(const p of data.products){
-        if(!Number.isInteger(p.id)||productIds.has(p.id)||!p.name||!p.packLabel||!Array.isArray(p.priceObservations)||!p.unitBasis)return false;
+        if(!Number.isInteger(p.id)||productIds.has(p.id)||!p.name||!p.packLabel||typeof p.comparisonGroupId!=='string'||!p.comparisonGroupId.trim()||!Array.isArray(p.priceObservations)||!p.unitBasis)return false;
         const b=p.unitBasis,allowed={g:['kg',1000],kg:['kg',1],ml:['L',1000],L:['L',1],each:['each',1],roll:['roll',1]};
         if(!Number.isFinite(b.amount)||b.amount<=0||!allowed[b.unit]||b.baseUnit!==allowed[b.unit][0]||b.baseAmount!==allowed[b.unit][1])return false;
         productIds.add(p.id);
@@ -52,6 +52,15 @@
         if(seen.size!==data.stores.length)return false;
       }
       return true;
+    },
+    findComparableProducts(data,productId){
+      if(!api.validate(data))throw new Error('Invalid grocery catalogue');
+      const selected=data.products.find(product=>product.id===productId);
+      if(!selected)return [];
+      return data.products.filter(product=>product.comparisonGroupId===selected.comparisonGroupId&&product.unitBasis.baseUnit===selected.unitBasis.baseUnit).map(product=>({
+        id:product.id,name:product.name,packLabel:product.packLabel,unitPriceUnit:product.unitBasis.baseUnit,
+        unitPrices:data.stores.map(store=>Math.round(product.priceObservations.find(price=>price.storeId===store.id).amountCents*product.unitBasis.baseAmount/product.unitBasis.amount))
+      }));
     },
     toAppProducts(data){
       if(!api.validate(data))throw new Error('Invalid grocery catalogue');
