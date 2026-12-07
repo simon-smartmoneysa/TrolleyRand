@@ -8,7 +8,7 @@ test.beforeEach(async({page})=>{
 
 test('renders clearly labelled fictional demo catalogue',async({page})=>{
   await expect(page.getByText('DEMO MODE · ALL PRICES ARE FICTIONAL')).toBeVisible();
-  await expect(page.locator('.product-card')).toHaveCount(12);
+  await expect(page.locator('.product-card')).toHaveCount(13);
   await expect(page.getByText('The products, stores and prices below are fictional examples',{exact:false})).toBeVisible();
   await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'})}).locator('.product-unit-price')).toContainText('25,70');
   await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'})}).locator('.product-unit-price')).toContainText('16,50');
@@ -119,4 +119,17 @@ test('copies a list when native Web Share is unavailable',async({page})=>{
 
 test('share and CSV actions are disabled for an empty trolley',async({page})=>{
   await expect(page.getByRole('button',{name:'Share list'})).toBeDisabled();
+});
+
+
+test('compares only explicitly matched milk pack sizes and can add either size',async({page})=>{
+  const milkCard=page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'}).first()}).first();
+  await milkCard.getByRole('button',{name:'Compare pack sizes'}).click();
+  const comparison=milkCard.locator('.pack-comparison');
+  await expect(comparison).toContainText('2 L');
+  await expect(comparison).toContainText('1 L');
+  await expect(comparison.locator('.pack-comparison-row')).toHaveCount(2);
+  await expect(comparison).toContainText('R16,50 / L');
+  await comparison.getByRole('button',{name:'Add Fresh full cream milk 1 L to trolley'}).click();
+  await expect(page.locator('#basket-list')).toContainText('1 L');
 });
