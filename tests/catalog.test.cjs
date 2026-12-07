@@ -1,0 +1,53 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {catalogue,validate,toAppProducts}=require('../catalog.js');
+
+test('catalogue is explicitly synthetic South African rand demo data',()=>{
+  assert.equal(catalogue.mode,'synthetic_demo');
+  assert.equal(catalogue.currency,'ZAR');
+  assert.match(catalogue.disclaimer,/fictional/i);
+  assert.equal(validate(catalogue),true);
+});
+
+test('every product has one integer-cent observation per demo store',()=>{
+  assert.equal(catalogue.products.length,12);
+  for(const product of catalogue.products){
+    assert.equal(product.priceObservations.length,catalogue.stores.length);
+    assert.deepEqual(new Set(product.priceObservations.map(price=>price.storeId)).size,catalogue.stores.length);
+    for(const price of product.priceObservations){
+      assert.equal(Number.isSafeInteger(price.amountCents),true);
+      assert.equal(price.currency,'ZAR');
+      assert.equal(price.sourceType,'synthetic_demo');
+      assert.equal(price.licenceStatus,'not_applicable');
+      assert.equal(price.observedAt,null);
+    }
+  }
+});
+
+test('adapter preserves existing app product shape and store ordering',()=>{
+  const products=toAppProducts(catalogue);
+  assert.equal(products.length,12);
+  assert.deepEqual(products[0].prices,[3299,3499,3699]);
+  assert.equal(products[0].unit,'2 L');
+});
+
+test('rejects unknown store, duplicate store observation and non-demo source',()=>{
+  const unknown=structuredClone(catalogue);
+  unknown.products[0].priceObservations[0].storeId='unlicensed-store';
+  assert.equal(validate(unknown),false);
+  const duplicate=structuredClone(catalogue);
+  duplicate.products[0].priceObservations[1].storeId=duplicate.products[0].priceObservations[0].storeId;
+  assert.equal(validate(duplicate),false);
+  const live=structuredClone(catalogue);
+  live.products[0].priceObservations[0].sourceType='retailer_scrape';
+  assert.equal(validate(live),false);
+});
+
+test('rejects fractional cents and negative prices',()=>{
+  const fractional=structuredClone(catalogue);
+  fractional.products[0].priceObservations[0].amountCents=12.5;
+  assert.equal(validate(fractional),false);
+  const negative=structuredClone(catalogue);
+  negative.products[0].priceObservations[0].amountCents=-1;
+  assert.equal(validate(negative),false);
+});
