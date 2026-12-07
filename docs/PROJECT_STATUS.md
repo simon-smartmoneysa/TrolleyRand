@@ -1,78 +1,94 @@
 # TrolleyRand — Project Status and Handover
 
-Last checked: 7 December 2026
-Domain: https://trolleyrand.co.za
-Repository: https://github.com/simon-smartmoneysa/TrolleyRand
-Branch: `staging`
-Pack-size comparisons and browser-local multiple lists verified by CI run `47912052823` on commit `13d6cd4a22ea85971a245cdd762af80a81a8a84b`.
-Production: Not approved; do not merge to `main` or deploy without explicit approval.
+Last checked: 7 December 2026  
+Domain: https://trolleyrand.co.za  
+Repository: https://github.com/simon-smartmoneysa/TrolleyRand  
+Development branch: `staging`  
+Latest verified CI run: [47912701262](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/47912701262) on commit `5ea24083c626b6870fc5f4484f959616548b3e7a`.
+
+Production is not approved. Do not merge to `main`, deploy, change DNS or spend money without explicit approval.
 
 ## Product and commercial direction
 
-TrolleyRand is a South African grocery-list and price-comparison product. The intended experience helps households build a basket, track a budget and compare prices across retailers once trustworthy, authorised data is available. A freemium/subscription model may be explored later; no monetisation is implemented.
+TrolleyRand is a South African grocery-list and price-comparison product. The intended experience helps households build baskets, track budgets and compare prices across retailers once trustworthy, authorised data is available. A freemium/subscription model may be explored later; no monetisation is implemented.
 
 ## Non-negotiable constraints
 
 - Keep costs at R0 where practical. The user will consider upgrading plans when the project earns money.
 - Do not send emails to retailers or providers.
 - Do not scrape retailer websites/apps or use unlicensed product, price, image, description, logo or trademark data.
-- Verify a data provider's authority to sublicense commercial consumer-comparison use, including fields, territory, refresh cadence, caching, attribution, fees and termination.
+- Verify a data provider's authority to license the underlying data for commercial consumer comparison, including fields, territory, refresh cadence, caching, attribution, fees, retention and termination.
 - Until rights are confirmed, use only clearly labelled synthetic demonstration data.
 - No live payments, paid subscriptions, user accounts, cloud database, production deployment or DNS changes have been approved.
 - Keep all development on `staging`; `main` is release-only.
 
-## Implemented prototype
+## Implemented browser prototype
 
 The current app is a static browser prototype, not yet the proposed Next.js/Supabase architecture.
 
-- 14 fictional grocery products across five categories, stored in a separate structured catalogue.
-- Three fictional demo stores with synthetic price observations stored in integer cents, each tagged with source type, licence status and timestamp field.
-- Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, invalid currency amounts, and invalid unit-basis metadata.
-- Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
-- Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk variants plus 350 g and 700 g bread variants for side-by-side comparisons.
+- 14 fictional grocery products across five categories, in a structured catalogue.
+- Three fictional demo stores with synthetic price observations in integer cents and source/licence/timestamp metadata.
+- Catalogue validation rejects unknown stores, duplicate store observations, non-demo source types, missing store coverage, invalid currency amounts and invalid unit-basis metadata.
+- Comparable unit prices per kg, litre, each or roll.
+- Explicit product-family identities. Pack sizes are compared only within the same assigned family and normalized unit basis. The demo includes 1 L/2 L milk and 350 g/700 g bread variants.
 - Product search and category filters.
-- Multiple named shopping lists with create, switch, rename and delete controls; each list keeps its own items and budget in browser localStorage. Existing single-list saves are migrated on load.
-- A Supabase schema migration is prepared for future cross-device list sync, with owner-scoped RLS policies and integer-cent ZAR budgets. It is not applied and no Supabase project exists.
-- Shopping trolley with quantity controls and browser-local persistence.
-- Shopping budget and basket comparisons (single-store and split-basket estimate).
+- Multiple named shopping lists with create, switch, rename and delete controls. Each list has its own items and budget, stored in browser localStorage.
+- Existing single-list localStorage saves are migrated when the new multi-list app loads.
+- Quantity controls, budget tracking and basket comparisons (single-store and lowest-price split-basket estimate).
 - CSV export with a fictional-data warning.
-- Share-list action: Web Share API when available, clipboard fallback otherwise; shared text includes a fictional-data disclaimer.
+- Share-list action using Web Share where available, with clipboard fallback; shared text includes a fictional-data disclaimer.
 - Responsive layout and empty states.
-- Browser localStorage only; no accounts or cloud sync.
+- No accounts or cloud sync; lists remain in the current browser.
 
 All stores, products and prices in this prototype are fictional and must never be described as live retailer offers.
 
 ## Quality status
 
-GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneysa/TrolleyRand/actions)
+GitHub Actions run `47912701262` completed successfully on the latest verified commit:
 
-- Latest verified staging commit at this check: `b11bd9db0c31a86d50a06cd846e20982e5e44e30`.
-- Workflow run for that exact commit completed successfully.
-- Workflow run `47879930153` passed Node unit tests but failed one browser assertion because the test expected a regular space where South African currency formatting uses a non-breaking space. The assertion is being corrected; 10 of 11 browser tests passed.
-- The automated CSV check confirms the download event and filename; it does not yet validate every exported CSV cell or newline format.
+- 22/22 Node unit tests passed.
+- 15/15 Playwright browser tests passed.
+- Browser coverage includes catalogue/search, basket calculations, budget persistence, mobile layout, CSV contents/format, sharing, pack-size comparisons, multi-list create/switch/rename/delete, reload persistence and legacy single-list migration.
+- Four static tests check key SQL migration security invariants. They do not replace actual PostgreSQL RLS integration tests.
+
+The staging workflow cancels superseded checks so rapid commits do not run multiple overlapping suites.
 
 ## Data-provider research
 
-See [DATA_PROVIDER_REVIEW.md](DATA_PROVIDER_REVIEW.md). Loyalty Hub's published API terms expressly allow commercial consumer-facing display, but its public compliance statement says the source is public retailer websites rather than official feeds; upstream rights authority remains unverified. AZ Labs says it does not grant a separate licence to retailer content. No provider is approved for integration. No emails have been sent and no API keys have been created.
+See [DATA_PROVIDER_REVIEW.md](DATA_PROVIDER_REVIEW.md).
+
+- Loyalty Hub's published API terms expressly allow commercial consumer-facing display, but its compliance page says its supermarket data is collected from public retailer websites, not official retailer feeds. Its authority over the underlying retailer data rights remains unverified.
+- AZ Labs states that its API does not grant a separate licence to retailer content.
+- No provider is cleared for integration. No emails have been sent and no API keys have been created.
+- Continue using fictional data until the rights gate is met.
+
+## Database preparation
+
+See [DATABASE_SECURITY_DESIGN.md](DATABASE_SECURITY_DESIGN.md) and `supabase/migrations/202612070001_initial_shopping_lists.sql`.
+
+- A first schema for user-owned shopping lists and items is prepared in version control.
+- Lists reference Supabase Auth users; `owner_id` defaults to `auth.uid()` and RLS policies restrict list and item access to the owner.
+- Budgets are integer cents in ZAR; quantities are constrained to 1–99.
+- The migration is not applied. No Supabase project exists.
+- Static SQL checks pass, but two-user RLS behavior, unauthenticated access, cross-user item moves and deletion behavior must be integration-tested before activation.
+- Do not create a Supabase project or apply the migration without explicit approval.
 
 ## Infrastructure and release position
 
 - GitHub repository is private.
 - Vercel account is on Hobby and no Vercel project/deployment is configured.
 - Do not deploy this commercial-intent project on Hobby; confirm an appropriate plan before any hosted commercial use. No upgrade is approved.
-- Domain is owned by the user, but no DNS records have been changed.
-- No Supabase project/database or PayPal integration is configured.
+- The domain is owned by the user, but no DNS records have been changed.
+- No Supabase project/database, authentication, PayPal integration or production deployment is configured.
 
-## Product specification and next work
+## Remaining work and release gates
 
-See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) for MVP scope, data/legal gates, architecture direction and original build sequence.
-
-Recommended next steps:
-1. Improve the current demo's trustworthiness and test quality: validate CSV contents/format and share cancellation/error states; ensure all totals and labels are unambiguous.
-2. Extend the same-family pack-size comparison to additional suitable demo products, with unit and browser coverage.
-3. Research legitimate data-provider options and licence conditions without sending emails; do not integrate until commercial rights are verified.
-4. Only after the user approves, plan accounts/database, hosting, and payment sandbox. Keep release and spending decisions gated by explicit approval.
+1. Cross-device list sync requires an approved Supabase project, authentication design, actual RLS integration tests with separate users, privacy notices, account deletion/export and POPIA review.
+2. Real grocery data requires written confirmation of upstream data rights and commercial display permissions. Do not contact providers unless the user authorizes it; do not integrate before rights are verified.
+3. Real retailer data requires robust matching, regional price-basis handling, freshness/stale-price handling, availability caveats, source attribution and legal review.
+4. Payment sandbox, hosting and production deployment remain gated by explicit approval and plan eligibility.
+5. Public launch requires explicit approval, data rights, privacy/security review, consumer disclosures and suitable hosting.
 
 ## Working agreement
 
-When the user says “continue”, proceed with the next safe, low-cost implementation/research task without repeatedly asking for broad preferences. Be accurate about what was actually changed and tested. Never claim a deployment, licence, integration, or test succeeded unless verified.
+When the user says “continue”, proceed with the next safe, low-cost implementation or research task without repeatedly asking broad preferences. Be accurate about what was actually changed and tested. Never claim a deployment, licence, integration or test succeeded unless verified.
