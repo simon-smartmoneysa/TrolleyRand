@@ -31,7 +31,9 @@ The current app is a static browser prototype, not yet the proposed Next.js/Supa
 - Each fictional product has an explicit comparable unit basis (kg, L, each or roll); product cards show the lowest demo price per base unit.
 - Products have explicit product-family identities. The catalogue comparison helper only returns products in the same explicitly assigned family and the same normalized unit basis; the demo now includes 1 L and 2 L milk variants plus 350 g and 700 g bread variants for side-by-side comparisons.
 - Product search and category filters.
-- Multiple named shopping lists with create, switch, rename and delete controls; each list keeps its own items and budget in browser localStorage. Existing single-list saves are migrated on load.\n- A Supabase schema migration is prepared for future cross-device list sync, with owner-scoped RLS policies and integer-cent ZAR budgets. It is not applied and no Supabase project exists.\n- Shopping trolley with quantity controls and browser-local persistence.
+- Multiple named shopping lists with create, switch, rename and delete controls; each list keeps its own items and budget in browser localStorage. Existing single-list saves are migrated on load.
+- A Supabase schema migration is prepared for future cross-device list sync, with owner-scoped RLS policies and integer-cent ZAR budgets. It is not applied and no Supabase project exists.
+- Shopping trolley with quantity controls and browser-local persistence.
 - Shopping budget and basket comparisons (single-store and split-basket estimate).
 - CSV export with a fictional-data warning.
 - Share-list action: Web Share API when available, clipboard fallback otherwise; shared text includes a fictional-data disclaimer.
@@ -49,7 +51,11 @@ GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneys
 - Workflow run `47879930153` passed Node unit tests but failed one browser assertion because the test expected a regular space where South African currency formatting uses a non-breaking space. The assertion is being corrected; 10 of 11 browser tests passed.
 - The automated CSV check confirms the download event and filename; it does not yet validate every exported CSV cell or newline format.
 
-## Data-provider research\n\nSee [DATA_PROVIDER_REVIEW.md](DATA_PROVIDER_REVIEW.md). Loyalty Hub's published API terms expressly allow commercial consumer-facing display, but its public compliance statement says the source is public retailer websites rather than official feeds; upstream rights authority remains unverified. AZ Labs says it does not grant a separate licence to retailer content. No provider is approved for integration. No emails have been sent and no API keys have been created.\n\n## Infrastructure and release position
+## Data-provider research
+
+See [DATA_PROVIDER_REVIEW.md](DATA_PROVIDER_REVIEW.md). Loyalty Hub's published API terms expressly allow commercial consumer-facing display, but its public compliance statement says the source is public retailer websites rather than official feeds; upstream rights authority remains unverified. AZ Labs says it does not grant a separate licence to retailer content. No provider is approved for integration. No emails have been sent and no API keys have been created.
+
+## Infrastructure and release position
 
 - GitHub repository is private.
 - Vercel account is on Hobby and no Vercel project/deployment is configured.
