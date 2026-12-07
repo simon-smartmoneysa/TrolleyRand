@@ -29,6 +29,9 @@ test('adapter preserves existing app product shape and store ordering',()=>{
   assert.equal(products.length,12);
   assert.deepEqual(products[0].prices,[3299,3499,3699]);
   assert.equal(products[0].unit,'2 L');
+  assert.equal(products[0].unitPriceUnit,'L');
+  assert.deepEqual(products[0].unitPrices,[1650,1750,1850]);
+  assert.deepEqual(products[1].unitPrices,[2856,2570,2713]);
 });
 
 test('rejects unknown store, duplicate store observation and non-demo source',()=>{
@@ -41,6 +44,15 @@ test('rejects unknown store, duplicate store observation and non-demo source',()
   const live=structuredClone(catalogue);
   live.products[0].priceObservations[0].sourceType='retailer_scrape';
   assert.equal(validate(live),false);
+});
+
+test('rejects missing or inconsistent unit-basis metadata',()=>{
+  const missing=structuredClone(catalogue);
+  delete missing.products[0].unitBasis;
+  assert.equal(validate(missing),false);
+  const inconsistent=structuredClone(catalogue);
+  inconsistent.products[0].unitBasis.baseUnit='kg';
+  assert.equal(validate(inconsistent),false);
 });
 
 test('rejects fractional cents and negative prices',()=>{
