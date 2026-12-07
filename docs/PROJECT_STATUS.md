@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Current staging commit: milk pack-size comparison UI and test fixes in progress
+Current staging commit: pack-size comparisons for milk and bread; CI verification in progress
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
@@ -49,7 +49,7 @@ GitHub Actions workflow: [Prototype checks](https://github.com/simon-smartmoneys
 - Workflow run `47879930153` passed Node unit tests but failed one browser assertion because the test expected a regular space where South African currency formatting uses a non-breaking space. The assertion is being corrected; 10 of 11 browser tests passed.
 - The automated CSV check confirms the download event and filename; it does not yet validate every exported CSV cell or newline format.
 
-## Infrastructure and release position
+## Data-provider research\n\nSee [DATA_PROVIDER_REVIEW.md](DATA_PROVIDER_REVIEW.md). Loyalty Hub's published API terms expressly allow commercial consumer-facing display, but its public compliance statement says the source is public retailer websites rather than official feeds; upstream rights authority remains unverified. AZ Labs says it does not grant a separate licence to retailer content. No provider is approved for integration. No emails have been sent and no API keys have been created.\n\n## Infrastructure and release position
 
 - GitHub repository is private.
 - Vercel account is on Hobby and no Vercel project/deployment is configured.
