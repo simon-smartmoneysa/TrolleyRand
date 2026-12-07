@@ -30,7 +30,7 @@ Run the basket calculation tests:
 npm test
 ```
 
-## Release and data safeguards
+## Data-provider rights review\n\nSee [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.\n\n## Release and data safeguards
 
 - Application development occurs on `staging`; `main` is reserved for explicitly approved releases.
 - No production release is approved.
