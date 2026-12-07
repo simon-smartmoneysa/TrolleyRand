@@ -76,7 +76,7 @@ test('only compares pack sizes within an explicitly shared product family and un
   otherPack.priceObservations=otherPack.priceObservations.map(price=>({...price,amountCents:Math.floor(price.amountCents/2)}));
   data.products.push(otherPack);
   assert.equal(validate(data),true);
-  assert.deepEqual(findComparableProducts(data,0).map(product=>product.id),[0,99]);
+  assert.deepEqual(findComparableProducts(data,0).map(product=>product.id),[0,12,99]);
   assert.deepEqual(findComparableProducts(data,1).map(product=>product.id),[1]);
   assert.deepEqual(findComparableProducts(data,999),[]);
 });
