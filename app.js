@@ -55,6 +55,42 @@ function renderProducts(){
   el('product-count').textContent=filtered.length+' products';
   el('empty-products').hidden=filtered.length!==0;
 }
+function buildShareText(){
+  const lines=['TrolleyRand shopping list',''];
+  let total=0;
+  for(const [id,q] of list){
+    const p=products[id];
+    const lineTotal=Math.min(...p.prices)*q;
+    total+=lineTotal;
+    lines.push(p.name+' ('+p.unit+') × '+q+' — from '+money(lineTotal));
+  }
+  lines.push('','Lowest demo basket total: '+money(total));
+  if(el('budget').value)lines.push('My budget: '+money(Math.round(Number(el('budget').value)*100)));
+  lines.push('','DEMO ONLY: all products, stores and prices are fictional examples, not live retailer offers.');
+  return lines.join('\n');
+}
+async function shareList(){
+  if(!list.size)return;
+  const text=buildShareText();
+  const status=el('share-status');
+  status.textContent='';
+  if(typeof navigator.share==='function'){
+    try{
+      await navigator.share({title:'My TrolleyRand shopping list',text});
+      status.textContent='Shopping list shared.';
+    }catch(error){
+      if(error&&error.name==='AbortError')status.textContent='Sharing cancelled.';
+      else status.textContent='Could not share this list. Try copying it instead.';
+    }
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    status.textContent='Shopping list copied. Paste it into a message to share.';
+  }catch{
+    status.textContent='Copy is unavailable in this browser. Try downloading the CSV instead.';
+  }
+}
 function renderBasket(){
   const root=el('basket-list');root.replaceChildren();
   let itemCount=0;
@@ -74,6 +110,8 @@ function renderBasket(){
   }
   el('basket-empty').hidden=itemCount>0;
   el('export-list').disabled=itemCount===0;
+  el('share-list').disabled=itemCount===0;
+  if(itemCount===0)el('share-status').textContent='';
   el('basket-count').textContent=itemCount+' '+(itemCount===1?'item':'items');
   el('hero-items').textContent=String(itemCount);
 }
@@ -133,4 +171,5 @@ el('category').addEventListener('change',renderProducts);
 el('budget').addEventListener('input',()=>{renderComparison();save()});
 el('clear').addEventListener('click',()=>{list.clear();render()});
 el('export-list').addEventListener('click',exportList);
+el('share-list').addEventListener('click',shareList);
 load();renderProducts();render();
