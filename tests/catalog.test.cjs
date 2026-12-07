@@ -77,7 +77,7 @@ test('only compares pack sizes within an explicitly shared product family and un
   data.products.push(otherPack);
   assert.equal(validate(data),true);
   assert.deepEqual(findComparableProducts(data,0).map(product=>product.id),[0,12,99]);
-  assert.deepEqual(findComparableProducts(data,1).map(product=>product.id),[1]);
+  assert.deepEqual(findComparableProducts(data,1).map(product=>product.id),[1,13]);
   assert.deepEqual(findComparableProducts(data,999),[]);
 });
 
