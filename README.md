@@ -5,11 +5,11 @@ Private development project for [trolleyrand.co.za](https://trolleyrand.co.za).
 ## Current prototype
 
 The staging branch contains a browser-based grocery shopping demo with:
-- A structured, fictional catalogue of 13 grocery products (`catalog.js`).
+- A structured, fictional catalogue of 14 grocery products (`catalog.js`).
 - Three fictional demo stores with separate price observations in integer cents, including source type, licence status and timestamp metadata.
 - Product search and category filters.
 - A local shopping list with quantity controls.
-- A shopping budget and basket comparison.\n- A same-product pack-size comparison for fictional milk variants, using normalized unit prices.
+- A shopping budget and basket comparison.\n- A same-product pack-size comparisons for fictional milk and bread variants, using normalized unit prices.
 - Single-store totals and a lowest-price split-basket estimate.
 
 **All products, retailers and prices are fictional. They are not retailer offers or current market prices.** The list is stored in the current browser only; there are no accounts or cloud sync.
