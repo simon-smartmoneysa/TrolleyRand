@@ -68,7 +68,7 @@ test('shows a useful empty state when search has no matches',async({page})=>{
 });
 
 
-test('downloads a clearly labelled fictional CSV shopping list',async({page})=>{
+test('downloads a valid, clearly labelled fictional CSV shopping list',async({page})=>{
   const exportButton=page.getByRole('button',{name:'Download list (CSV)'});
   await expect(exportButton).toBeDisabled();
   await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
@@ -78,8 +78,16 @@ test('downloads a clearly labelled fictional CSV shopping list',async({page})=>{
   await exportButton.click();
   const download=await downloadPromise;
   expect(download.suggestedFilename()).toBe('trolleyrand-demo-shopping-list.csv');
+  const filePath=await download.path();
+  const csv=await require('node:fs/promises').readFile(filePath,'utf8');
+  expect(csv.startsWith('\uFEFF')).toBeTruthy();
+  expect(csv).toContain('\r\n');
+  expect(csv).not.toContain('\\r');
+  expect(csv).toContain('DEMO EXPORT');
+  expect(csv).toContain('Fresh full cream milk');
+  expect(csv).toContain('Lowest demo basket total');
+  expect(csv).toContain('R500.00');
 });
-
 test('shares a list with native Web Share and includes the fictional-data warning',async({page})=>{
   await page.getByRole('button',{name:'Add Fresh full cream milk to trolley'}).click();
   await page.evaluate(()=>{
