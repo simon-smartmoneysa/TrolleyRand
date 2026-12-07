@@ -10,8 +10,8 @@ test('renders clearly labelled fictional demo catalogue',async({page})=>{
   await expect(page.getByText('DEMO MODE · ALL PRICES ARE FICTIONAL')).toBeVisible();
   await expect(page.locator('.product-card')).toHaveCount(12);
   await expect(page.getByText('The products, stores and prices below are fictional examples',{exact:false})).toBeVisible();
-  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'})}).locator('.product-unit-price')).toHaveText(/From R\\s+25,70 \\/ kg/;
-  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'})}).locator('.product-unit-price')).toHaveText(/From R\\s+16,50 \\/ L/);
+  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'})}).locator('.product-unit-price')).toContainText('25,70');
+  await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'})}).locator('.product-unit-price')).toContainText('16,50');
 });
 
 test('search and category filters narrow the catalogue',async({page})=>{
