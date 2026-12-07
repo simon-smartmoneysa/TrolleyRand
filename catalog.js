@@ -6,21 +6,21 @@
     {id:'value-basket',name:'Value Basket'}
   ];
   const rawProducts=[
-    [0,'Fresh full cream milk','2 L','Dairy & eggs','🥛',[3299,3499,3699]],
-    [1,'Brown sandwich bread','700 g','Bakery','🍞',[1999,1799,1899]],
-    [2,'Long grain rice','2 kg','Pantry','🍚',[3999,4299,3799]],
-    [3,'Large eggs','18 pack','Dairy & eggs','🥚',[6499,6999,5999]],
-    [4,'Red apples','1 kg','Fruit & veg','🍎',[2499,2299,2599]],
-    [5,'Penne pasta','500 g','Pantry','🍝',[1799,1999,1699]],
-    [6,'Cheddar cheese','400 g','Dairy & eggs','🧀',[5799,5499,5999]],
-    [7,'Bananas','1 kg','Fruit & veg','🍌',[2199,2399,1999]],
-    [8,'Rolled oats','1 kg','Pantry','🥣',[3299,3599,3199]],
-    [9,'Sunflower oil','2 L','Pantry','🫒',[4999,4799,5299]],
-    [10,'Dishwashing liquid','750 ml','Household','🧴',[2499,2699,2399]],
-    [11,'Toilet paper','9 rolls','Household','🧻',[6999,7299,6799]]
+    [0,'Fresh full cream milk','2 L','Dairy & eggs','🥛',[3299,3499,3699],{amount:2,unit:'L',baseAmount:1,baseUnit:'L'}],
+    [1,'Brown sandwich bread','700 g','Bakery','🍞',[1999,1799,1899],{amount:700,unit:'g',baseAmount:1000,baseUnit:'kg'}],
+    [2,'Long grain rice','2 kg','Pantry','🍚',[3999,4299,3799],{amount:2,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [3,'Large eggs','18 pack','Dairy & eggs','🥚',[6499,6999,5999],{amount:18,unit:'each',baseAmount:1,baseUnit:'each'}],
+    [4,'Red apples','1 kg','Fruit & veg','🍎',[2499,2299,2599],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [5,'Penne pasta','500 g','Pantry','🍝',[1799,1999,1699],{amount:500,unit:'g',baseAmount:1000,baseUnit:'kg'}],
+    [6,'Cheddar cheese','400 g','Dairy & eggs','🧀',[5799,5499,5999],{amount:400,unit:'g',baseAmount:1000,baseUnit:'kg'}],
+    [7,'Bananas','1 kg','Fruit & veg','🍌',[2199,2399,1999],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [8,'Rolled oats','1 kg','Pantry','🥣',[3299,3599,3199],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [9,'Sunflower oil','2 L','Pantry','🫒',[4999,4799,5299],{amount:2,unit:'L',baseAmount:1,baseUnit:'L'}],
+    [10,'Dishwashing liquid','750 ml','Household','🧴',[2499,2699,2399],{amount:750,unit:'ml',baseAmount:1000,baseUnit:'L'}],
+    [11,'Toilet paper','9 rolls','Household','🧻',[6999,7299,6799],{amount:9,unit:'roll',baseAmount:1,baseUnit:'roll'}]
   ];
-  const products=rawProducts.map(([id,name,unit,category,emoji,prices])=>({
-    id,sku:'demo-'+String(id).padStart(3,'0'),name,packLabel:unit,category,emoji,
+  const products=rawProducts.map(([id,name,unit,category,emoji,prices,unitBasis])=>({
+    id,sku:'demo-'+String(id).padStart(3,'0'),name,packLabel:unit,category,emoji,unitBasis,
     priceObservations:prices.map((amountCents,index)=>({
       storeId:stores[index].id,amountCents,currency:'ZAR',
       sourceType:'synthetic_demo',sourceLabel:'Fictional demonstration data',
@@ -40,7 +40,9 @@
       if(storeIds.size!==data.stores.length)return false;
       const productIds=new Set();
       for(const p of data.products){
-        if(!Number.isInteger(p.id)||productIds.has(p.id)||!p.name||!p.packLabel||!Array.isArray(p.priceObservations))return false;
+        if(!Number.isInteger(p.id)||productIds.has(p.id)||!p.name||!p.packLabel||!Array.isArray(p.priceObservations)||!p.unitBasis)return false;
+        const b=p.unitBasis,allowed={g:['kg',1000],kg:['kg',1],ml:['L',1000],L:['L',1],each:['each',1],roll:['roll',1]};
+        if(!Number.isFinite(b.amount)||b.amount<=0||!allowed[b.unit]||b.baseUnit!==allowed[b.unit][0]||b.baseAmount!==allowed[b.unit][1])return false;
         productIds.add(p.id);
         const seen=new Set();
         for(const price of p.priceObservations){
@@ -55,7 +57,9 @@
       if(!api.validate(data))throw new Error('Invalid grocery catalogue');
       return data.products.map(p=>({
         id:p.id,name:p.name,unit:p.packLabel,category:p.category,emoji:p.emoji,
-        prices:data.stores.map(store=>p.priceObservations.find(price=>price.storeId===store.id).amountCents)
+        unitPriceUnit:p.unitBasis.baseUnit,
+        prices:data.stores.map(store=>p.priceObservations.find(price=>price.storeId===store.id).amountCents),
+        unitPrices:data.stores.map(store=>Math.round(p.priceObservations.find(price=>price.storeId===store.id).amountCents*p.unitBasis.baseAmount/p.unitBasis.amount))
       }));
     }
   };
