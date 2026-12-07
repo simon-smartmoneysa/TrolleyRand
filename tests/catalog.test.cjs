@@ -81,8 +81,11 @@ test('only compares pack sizes within an explicitly shared product family and un
   assert.deepEqual(findComparableProducts(data,999),[]);
 });
 
-test('rejects missing product family identity',()=>{
+test('rejects missing or inconsistent product family identity',()=>{
   const data=structuredClone(catalogue);
   delete data.products[0].comparisonGroupId;
   assert.equal(validate(data),false);
+  const inconsistent=structuredClone(catalogue);
+  inconsistent.products[1].comparisonGroupId=inconsistent.products[0].comparisonGroupId;
+  assert.equal(validate(inconsistent),false);
 });
