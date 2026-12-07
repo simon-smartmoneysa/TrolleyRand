@@ -135,8 +135,7 @@ function exportList(){
   }
   rows.push(['','','','','','','Lowest demo basket total',money(grandTotal)]);
   rows.push(['Budget (if entered)',el('budget').value?money(Math.round(Number(el('budget').value)*100)):'Not set']);
-  const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\
-');
+  const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');link.href=url;link.download='trolleyrand-demo-shopping-list.csv';
