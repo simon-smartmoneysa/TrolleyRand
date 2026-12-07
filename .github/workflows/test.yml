@@ -6,6 +6,9 @@ on:
     branches: [staging]
 permissions:
   contents: read
+concurrency:
+  group: prototype-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
