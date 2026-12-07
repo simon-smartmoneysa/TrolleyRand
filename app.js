@@ -3,22 +3,94 @@
 const catalogue=TrolleyRandCatalogue.catalogue;
 const products=TrolleyRandCatalogue.toAppProducts(catalogue);
 const stores=catalogue.stores.map(store=>store.name);
-const list=new Map();
+let list=new Map();
+let shoppingLists=[{id:'list-1',name:'My shopping list',items:list,budget:''}];
+let activeListId='list-1';
 const expandedComparisons=new Set();
 const el=id=>document.getElementById(id);
 const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
 const storageKey='trolleyrand.demo.v2';
 
+function activeList(){return shoppingLists.find(item=>item.id===activeListId)||shoppingLists[0]}
+function validItems(entries){
+  const items=new Map();
+  for(const [id,q] of Array.isArray(entries)?entries:[])if(Number.isInteger(id)&&products[id]&&Number.isInteger(q)&&q>0&&q<=99)items.set(id,q);
+  return items;
+}
 function save(){
-  try{localStorage.setItem(storageKey,JSON.stringify({items:[...list],budget:el('budget').value}));el('storage').textContent='Your demo list is saved only in this browser.'}
-  catch{el('storage').textContent='Browser storage is unavailable. Your list will last until this page is closed.'}
+  try{
+    const current=activeList();current.items=list;current.budget=el('budget').value;
+    localStorage.setItem(storageKey,JSON.stringify({
+      activeListId,
+      lists:shoppingLists.map(item=>({id:item.id,name:item.name,items:[...item.items],budget:item.budget}))
+    }));
+    el('storage').textContent='Your demo lists are saved only in this browser.';
+  }catch{el('storage').textContent='Browser storage is unavailable. Your lists will last until this page is closed.'}
 }
 function load(){
   try{
     const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
-    for(const [id,q] of saved.items||[])if(Number.isInteger(id)&&products[id]&&Number.isInteger(q)&&q>0&&q<=99)list.set(id,q);
-    if(typeof saved.budget==='string')el('budget').value=saved.budget;
-  }catch{el('storage').textContent='Could not restore the previous demo list.'}
+    if(Array.isArray(saved.lists)){
+      const ids=new Set();
+      shoppingLists=saved.lists.filter(item=>item&&typeof item.id==='string'&&item.id.length<=60&&!ids.has(item.id)&&ids.add(item.id)&&typeof item.name==='string'&&item.name.trim()).slice(0,10).map(item=>({
+        id:item.id,name:item.name.trim().slice(0,40),items:validItems(item.items),budget:typeof item.budget==='string'?item.budget:''
+      }));
+      if(!shoppingLists.length)shoppingLists=[{id:'list-1',name:'My shopping list',items:new Map(),budget:''}];
+      activeListId=shoppingLists.some(item=>item.id===saved.activeListId)?saved.activeListId:shoppingLists[0].id;
+      list=activeList().items;
+      el('budget').value=activeList().budget;
+    }else{
+      list=validItems(saved.items);
+      shoppingLists=[{id:'list-1',name:'My shopping list',items:list,budget:typeof saved.budget==='string'?saved.budget:''}];
+      activeListId='list-1';
+      el('budget').value=activeList().budget;
+    }
+  }catch{
+    shoppingLists=[{id:'list-1',name:'My shopping list',items:new Map(),budget:''}];
+    activeListId='list-1';list=shoppingLists[0].items;
+    el('storage').textContent='Could not restore the previous demo lists.';
+  }
+}
+function renderListManager(){
+  const select=el('list-select');select.replaceChildren();
+  for(const item of shoppingLists){
+    const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);
+  }
+  select.value=activeListId;
+  el('list-name').value=activeList().name;
+  el('delete-list').disabled=shoppingLists.length<=1;
+  el('new-list').disabled=shoppingLists.length>=10;
+}
+function switchList(id){
+  if(!shoppingLists.some(item=>item.id===id))return;
+  save();activeListId=id;list=activeList().items;el('budget').value=activeList().budget;
+  renderListManager();render();
+}
+function createList(){
+  if(shoppingLists.length>=10){el('list-status').textContent='You can keep up to 10 lists in this browser.';return}
+  save();
+  let number=shoppingLists.length+1,name='Shopping list '+number;
+  while(shoppingLists.some(item=>item.name.toLocaleLowerCase('en-ZA')===name.toLocaleLowerCase('en-ZA'))){number++;name='Shopping list '+number}
+  const created={id:'list-'+Date.now().toString(36)+'-'+number,name,items:new Map(),budget:''};
+  shoppingLists.push(created);activeListId=created.id;list=created.items;el('budget').value='';
+  el('list-status').textContent='New shopping list created.';
+  renderListManager();render();
+}
+function renameList(){
+  const name=el('list-name').value.trim();
+  if(!name){el('list-status').textContent='Enter a name for this list.';return}
+  if(name.length>40){el('list-status').textContent='List names must be 40 characters or fewer.';return}
+  if(shoppingLists.some(item=>item.id!==activeListId&&item.name.toLocaleLowerCase('en-ZA')===name.toLocaleLowerCase('en-ZA'))){el('list-status').textContent='Another list already uses that name.';return}
+  activeList().name=name;el('list-status').textContent='List name saved.';
+  renderListManager();save();
+}
+function deleteList(){
+  if(shoppingLists.length<=1)return;
+  if(!window.confirm('Delete "'+activeList().name+'"? This removes it from this browser.'))return;
+  shoppingLists=shoppingLists.filter(item=>item.id!==activeListId);
+  activeListId=shoppingLists[0].id;list=activeList().items;el('budget').value=activeList().budget;
+  el('list-status').textContent='Shopping list deleted.';
+  renderListManager();render();
 }
 function add(id){
   const q=list.get(id)||0;
@@ -70,7 +142,7 @@ function renderProducts(){
   el('empty-products').hidden=filtered.length!==0;
 }
 function buildShareText(){
-  const lines=['TrolleyRand shopping list',''];
+  const lines=['TrolleyRand — '+activeList().name,''];
   let total=0;
   for(const [id,q] of list){
     const p=products[id];
@@ -136,7 +208,7 @@ function csvCell(value){
 function exportList(){
   if(!list.size)return;
   const rows=[
-    ['TrolleyRand shopping list'],
+    ['TrolleyRand shopping list — '+activeList().name],
     ['DEMO EXPORT — all stores and prices are fictional, not live retailer offers'],
     ['Product','Pack size','Quantity',...stores.map(store=>store+' demo price'), 'Lowest demo line total']
   ];
@@ -185,4 +257,8 @@ el('budget').addEventListener('input',()=>{renderComparison();save()});
 el('clear').addEventListener('click',()=>{list.clear();render()});
 el('export-list').addEventListener('click',exportList);
 el('share-list').addEventListener('click',shareList);
-load();renderProducts();render();
+el('list-select').addEventListener('change',event=>switchList(event.target.value));
+el('new-list').addEventListener('click',createList);
+el('save-list-name').addEventListener('click',renameList);
+el('delete-list').addEventListener('click',deleteList);
+load();renderListManager();renderProducts();render();
