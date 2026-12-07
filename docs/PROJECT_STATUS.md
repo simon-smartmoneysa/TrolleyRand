@@ -4,7 +4,7 @@ Last checked: 7 December 2026
 Domain: https://trolleyrand.co.za
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand
 Branch: `staging`
-Current staging commit: fictional milk pack-size comparison implementation in progress
+Current staging commit: milk pack-size comparison UI and test fixes in progress
 Production: Not approved; do not merge to `main` or deploy without explicit approval.
 
 ## Product and commercial direction
