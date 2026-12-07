@@ -48,7 +48,7 @@ function renderProducts(){
     const name=document.createElement('h3');name.textContent=p.name;
     const unit=document.createElement('div');unit.className='product-unit';unit.textContent=p.unit;
     const row=document.createElement('div');row.className='product-price-row';
-    const price=document.createElement('span');price.className='product-price';price.textContent=money(Math.min(...p.prices));
+    const price=document.createElement('span');price.className='product-price';price.textContent='From '+money(Math.min(...p.prices));
     const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add '+p.name+' to trolley');btn.addEventListener('click',()=>add(p.id));
     row.append(price,btn);card.append(emoji,cat,name,unit,row);root.append(card);
   }
