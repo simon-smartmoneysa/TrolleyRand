@@ -54,7 +54,7 @@ Price observations should retain source, captured_at, currency, pack size, and l
 
 ## MVP acceptance criteria
 
-- A user can create and edit a list and quantities without losing data unexpectedly.
+- A user can create, rename, switch and delete multiple lists locally; cross-device sync requires accounts and a database phase.
 - Basket totals are calculated in integer cents to avoid floating-point currency errors.
 - Comparison only includes valid, comparable product/pack-size matches.
 - Missing or stale prices are visibly identified.
