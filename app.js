@@ -4,6 +4,7 @@ const catalogue=TrolleyRandCatalogue.catalogue;
 const products=TrolleyRandCatalogue.toAppProducts(catalogue);
 const stores=catalogue.stores.map(store=>store.name);
 const list=new Map();
+const expandedComparisons=new Set();
 const el=id=>document.getElementById(id);
 const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
 const storageKey='trolleyrand.demo.v2';
@@ -39,7 +40,31 @@ function renderProducts(){
     const row=document.createElement('div');row.className='product-price-row';
     const price=document.createElement('span');price.className='product-price';price.textContent='From '+money(Math.min(...p.prices));
     const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add '+p.name+' to trolley');btn.addEventListener('click',()=>add(p.id));
-    row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);root.append(card);
+    row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);
+    const comparable=TrolleyRandCatalogue.findComparableProducts(catalogue,p.id);
+    if(comparable.length>1){
+      const compareButton=document.createElement('button');compareButton.type='button';compareButton.className='compare-pack-button';
+      compareButton.textContent=expandedComparisons.has(p.id)?'Hide pack-size comparison':'Compare pack sizes';
+      compareButton.setAttribute('aria-expanded',String(expandedComparisons.has(p.id)));
+      compareButton.addEventListener('click',()=>{if(expandedComparisons.has(p.id))expandedComparisons.delete(p.id);else expandedComparisons.add(p.id);renderProducts()});
+      card.append(compareButton);
+      if(expandedComparisons.has(p.id)){
+        const comparison=document.createElement('div');comparison.className='pack-comparison';
+        const heading=document.createElement('strong');heading.textContent='Same product · different pack sizes';comparison.append(heading);
+        for(const variant of comparable){
+          const variantProduct=products[variant.id];
+          const variantRow=document.createElement('div');variantRow.className='pack-comparison-row';
+          const pack=document.createElement('span');pack.textContent=variant.packLabel;
+          const packPrice=document.createElement('span');packPrice.textContent='From '+money(Math.min(...variantProduct.prices));
+          const perUnit=document.createElement('span');perUnit.textContent=money(Math.min(...variant.unitPrices))+' / '+variant.unitPriceUnit;
+          const addVariant=document.createElement('button');addVariant.type='button';addVariant.textContent='Add';addVariant.setAttribute('aria-label','Add '+variant.name+' '+variant.packLabel+' to trolley');addVariant.addEventListener('click',()=>add(variant.id));
+          variantRow.append(pack,packPrice,perUnit,addVariant);comparison.append(variantRow);
+        }
+        const note=document.createElement('small');note.textContent='Fictional demonstration prices only. Unit prices help compare pack sizes; they are not live offers.';comparison.append(note);
+        card.append(comparison);
+      }
+    }
+    root.append(card);
   }
   el('product-count').textContent=filtered.length+' products';
   el('empty-products').hidden=filtered.length!==0;
