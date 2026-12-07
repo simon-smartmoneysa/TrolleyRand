@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {catalogue,validate,toAppProducts}=require('../catalog.js');
+const {catalogue,validate,toAppProducts,findComparableProducts}=require('../catalog.js');
 
 test('catalogue is explicitly synthetic South African rand demo data',()=>{
   assert.equal(catalogue.mode,'synthetic_demo');
@@ -62,4 +62,27 @@ test('rejects fractional cents and negative prices',()=>{
   const negative=structuredClone(catalogue);
   negative.products[0].priceObservations[0].amountCents=-1;
   assert.equal(validate(negative),false);
+});
+
+
+test('only compares pack sizes within an explicitly shared product family and unit basis',()=>{
+  const data=structuredClone(catalogue);
+  const base=data.products[0];
+  const otherPack=structuredClone(base);
+  otherPack.id=99;
+  otherPack.sku='demo-099';
+  otherPack.packLabel='1 L';
+  otherPack.unitBasis={amount:1,unit:'L',baseAmount:1,baseUnit:'L'};
+  otherPack.priceObservations=otherPack.priceObservations.map(price=>({...price,amountCents:price.amountCents/2}));
+  data.products.push(otherPack);
+  assert.equal(validate(data),true);
+  assert.deepEqual(findComparableProducts(data,0).map(product=>product.id),[0,99]);
+  assert.deepEqual(findComparableProducts(data,1).map(product=>product.id),[1]);
+  assert.deepEqual(findComparableProducts(data,999),[]);
+});
+
+test('rejects missing product family identity',()=>{
+  const data=structuredClone(catalogue);
+  delete data.products[0].comparisonGroupId;
+  assert.equal(validate(data),false);
 });
