@@ -133,7 +133,8 @@ function renderProducts(){
           const perUnit=document.createElement('span');perUnit.textContent=money(Math.min(...variant.unitPrices))+' / '+variant.unitPriceUnit;
           const variantQty=list.get(variant.id)||0;
           const addVariant=document.createElement('button');addVariant.type='button';addVariant.textContent='Add';addVariant.setAttribute('aria-label','Add '+variant.name+' '+variant.packLabel+' to trolley'+(variantQty?'. Current quantity '+variantQty:''));addVariant.title=variantQty?'In your trolley: '+variantQty+'. Click Add to add one more.':'Add to trolley';addVariant.addEventListener('click',()=>add(variant.id));
-          if(variantQty){const quantity=document.createElement('span');quantity.className='qty-indicator';quantity.textContent='Qty '+variantQty;quantity.setAttribute('aria-label','Currently in trolley, quantity '+variantQty);variantRow.append(pack,packPrice,perUnit,quantity,addVariant)}else variantRow.append(pack,packPrice,perUnit,addVariant);comparison.append(variantRow);
+          const quantity=document.createElement('span');quantity.className='qty-indicator';quantity.textContent=variantQty?'Qty '+variantQty:'';if(variantQty)quantity.setAttribute('aria-label','Currently in trolley, quantity '+variantQty);else quantity.setAttribute('aria-hidden','true');
+          variantRow.append(pack,packPrice,perUnit,quantity,addVariant);comparison.append(variantRow);
         }
         const note=document.createElement('small');note.textContent='Fictional demonstration prices only. Unit prices help compare pack sizes; they are not live offers.';comparison.append(note);
         card.append(comparison);
