@@ -10,7 +10,7 @@ See [the local-first development workflow](docs/LOCAL_FIRST_DEVELOPMENT.md).
 - Run Node and Playwright checks.
 - Open a pull request into `staging`; GitHub Actions must pass before merge.
 - Cloudflare Pages deploys the `staging` branch only after an approved merge.
-- Existing hash-based preview URLs are protected by Cloudflare Access. The stable staging hostname is **not yet locked**; draft PR #6 adds administrator authentication, which must pass CI and be deployed with encrypted Cloudflare secrets before staging can be described as private.
+- The stable staging hostname `trolleyrand-staging.pages.dev` is protected by Pages Function Basic Auth using encrypted Cloudflare Production secrets. The owner tested successful login and rejection of incorrect credentials in Edge InPrivate. Existing hash-based preview URLs use a separate Cloudflare Access policy; preview deployments are currently disabled.
 - `main` is production/release-only and requires explicit user approval.
 Do not work directly on `staging` for routine feature development. Do not publish preview URLs or share staging links.
 
@@ -24,8 +24,7 @@ Requires Node.js 20+ and Python 3 for the optional static server. Install the lo
 npm run dev
 ```
 Open http://127.0.0.1:4173. The server binds only to loopback, so it is not exposed to your LAN or the public internet by default. Stop it with Ctrl+C.
-Run unit tests with `npm test`. For browser tests, copy `.dev.vars.example` to `.dev.vars`, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The example credentials are for local tests only.
-After installing the local tools once, install Chromium with `npx playwright install chromium` and run `npm run test:browser`.
+Run unit tests with `npm test`. For browser tests, copy `.dev.vars.example` to `.dev.vars`, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The example credentials are for local tests only. On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution policy blocks the `.ps1` shims; for example `npm.cmd test` and `npx.cmd playwright install chromium`.
 
 ## Database preparation
 A first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).
