@@ -92,3 +92,14 @@ See [DATABASE_SECURITY_DESIGN.md](DATABASE_SECURITY_DESIGN.md) and `supabase/mig
 ## Working agreement
 
 When the user says “continue”, proceed with the next safe, low-cost implementation or research task without repeatedly asking broad preferences. Be accurate about what was actually changed and tested. Never claim a deployment, licence, integration or test succeeded unless verified.
+
+
+## Local-first workflow and staging access update (8 December 2026)
+
+- A local-first workflow is being introduced: short-lived feature/fix branch → localhost test → pull request into `staging` → green GitHub Actions → approved merge → Cloudflare staging deployment. `main` remains release-only.
+- `npm run dev` uses Wrangler Pages on loopback (`127.0.0.1:4173`); Playwright browser tests are being moved to the same local Pages runtime.
+- Cloudflare Access currently protects preview hash URLs with an email allowlist for the owner's account. The stable base hostname is not protected by that wildcard app.
+- The Cloudflare Zero Trust Free plan is $0/seat/month for up to 50 users, but the account's activation flow required a payment method and consent to overage charges. No payment details were entered and no plan was activated.
+- A Pages Function Basic Auth middleware is being prepared to protect only `trolleyrand-staging.pages.dev`, using encrypted production secrets `STAGING_ADMIN_USER` and `STAGING_ADMIN_PASSWORD`. It fails closed if secrets are missing. It is not yet deployed; secrets and Pages fail-closed runtime setting must be configured before merge/deployment.
+- Cloudflare Pages Functions count against the Workers Free allowance of 100,000 requests/day. The observed 309 requests/hour would be about 7,416/day if sustained. Monitor this and keep quota exhaustion set to fail closed.
+- No DNS, custom domains, paid Cloudflare plan, production branch or `main` changes were made.
