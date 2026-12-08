@@ -49,13 +49,15 @@ test('adds items, changes quantities and compares store and split totals',async(
   await expect(page.locator('#basket-count')).toHaveText('2 items');
   const milkCard=page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'}).first()}).first();
   const milkAdd=milkCard.locator('.add-button');
-  await expect(milkAdd).toHaveText('Added · Qty 1');
+  await expect(milkAdd).toHaveText('+');
+  await expect(milkCard.locator('.qty-indicator')).toHaveText('Added · Qty 1');
   await expect(milkAdd).toHaveAttribute('aria-label',/Current quantity 1/);
   await expect(page.locator('#basket-empty')).toBeHidden();
   await expect(page.locator('#hero-total')).toContainText('52,98');
   await expect(page.locator('#split-total')).toContainText('50,98');
   await page.getByRole('button',{name:'Increase Fresh full cream milk'}).click();
-  await expect(milkAdd).toHaveText('Added · Qty 2');
+  await expect(milkAdd).toHaveText('+');
+  await expect(milkCard.locator('.qty-indicator')).toHaveText('Added · Qty 2');
   await expect(page.locator('#basket-count')).toHaveText('3 items');
   await expect(page.locator('#hero-items')).toHaveText('3');
   await expect(page.locator('#split-total')).toContainText('83,97');
@@ -160,7 +162,8 @@ test('compares only explicitly matched milk pack sizes and can add either size',
   await expect(comparison).toContainText(/16,50\s*\/ L/);
   await comparison.getByRole('button',{name:'Add Fresh full cream milk 1 L to trolley'}).click();
   await expect(page.locator('#basket-list')).toContainText('1 L');
-  await expect(comparison.locator('.pack-comparison-row').nth(1).locator('button')).toHaveText('Added · Qty 1');
+  await expect(comparison.locator('.pack-comparison-row').nth(1).locator('button')).toHaveText('Add');
+  await expect(comparison.locator('.pack-comparison-row').nth(1).locator('.qty-indicator')).toHaveText('Qty 1');
 });
 
 
@@ -189,7 +192,8 @@ test('creates, switches, renames and deletes separate browser-local shopping lis
   await select.selectOption({label:'My shopping list'});
   await expect(page.locator('#basket-list')).toContainText('700 g');
   const breadCard=page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'}).first()}).first();
-  await expect(breadCard.locator('.add-button')).toHaveText('Added · Qty 1');
+  await expect(breadCard.locator('.add-button')).toHaveText('+');
+  await expect(breadCard.locator('.qty-indicator')).toHaveText('Added · Qty 1');
   await expect(page.locator('#basket-list')).not.toContainText('2 L');
   await expect(page.locator('#budget')).toHaveValue('150');
   await select.selectOption({label:'Shopping list 2'});
