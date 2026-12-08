@@ -10,11 +10,11 @@ Use localhost as the first review gate. Cloudflare staging is a temporary, priva
 4. **Production:** `main` is release-only. Never merge or deploy there without explicit user approval.
 
 ## Local setup
-Requirements: Python 3 and Node.js 20+.
+Requirements: Node.js 20+; Wrangler is installed with `npm install --no-save wrangler @playwright/test`.
 ```bash
 npm run dev
 ```
-Open `http://127.0.0.1:4173`. The server command explicitly binds to loopback. Do not change it to `0.0.0.0` for normal development. Stop with Ctrl+C.
+Open `http://127.0.0.1:4173`. Wrangler binds to loopback. Do not change it to `0.0.0.0` for normal development. The temporary admin middleware only activates for the exact staging hostname; localhost remains convenient for private UI development. Stop with Ctrl+C.
 
 Unit tests:
 ```bash
@@ -22,10 +22,11 @@ npm test
 ```
 Browser tests (first-time setup):
 ```bash
-npm install --no-save @playwright/test
 npx playwright install chromium
 npm run test:browser
 ```
+
+The browser suite runs against Wrangler Pages locally and includes a Basic Auth check for the staging hostname. CI creates a separate throwaway `.dev.vars` file with test-only credentials. For local auth testing, create your own untracked `.dev.vars` file; never reuse the production password.
 
 ## Branch and pull-request rules
 - Create a short-lived branch from the latest `staging`, e.g. `fix/123-budget-copy` or `feature/product-alerts`.
