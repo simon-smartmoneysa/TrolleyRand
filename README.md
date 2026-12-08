@@ -2,51 +2,41 @@
 
 Private development project for [trolleyrand.co.za](https://trolleyrand.co.za).
 
+## Development workflow
+**Local first → private staging → explicitly approved production.**
+See [the local-first development workflow](docs/LOCAL_FIRST_DEVELOPMENT.md).
+- Make changes on a short-lived feature/fix branch.
+- Run the app on loopback-only `http://127.0.0.1:4173` and test locally.
+- Run Node and Playwright checks.
+- Open a pull request into `staging`; GitHub Actions must pass before merge.
+- Cloudflare Pages deploys the `staging` branch only after an approved merge.
+- Existing hash-based preview URLs are protected by Cloudflare Access. The stable staging hostname is **not yet locked**; draft PR #6 adds administrator authentication, which must pass CI and be deployed with encrypted Cloudflare secrets before staging can be described as private.
+- `main` is production/release-only and requires explicit user approval.
+Do not work directly on `staging` for routine feature development. Do not publish preview URLs or share staging links.
+
 ## Current prototype
-
-The staging branch contains a browser-based grocery shopping demo with:
-- A structured, fictional catalogue of 30 grocery products (`catalog.js`).
-- Three fictional demo stores with separate price observations in integer cents, including source type, licence status and timestamp metadata.
-- Product search and category filters.
-- Multiple named shopping lists with create, switch, rename and delete controls, stored in this browser.
-- A local shopping list with quantity controls.
-- A shopping budget and basket comparison.
-- Same-product pack-size comparisons for fictional milk and bread variants, using normalized unit prices.
-- Single-store totals and a lowest-price split-basket estimate.
-
-**All products, retailers and prices are fictional. They are not retailer offers or current market prices.** Lists are stored in the current browser only; there are no accounts or cloud sync.
+The staging branch contains a browser-based grocery shopping demo with a fictional catalogue of 30 products, three fictional demo stores, search and category filters, multiple browser-local shopping lists, quantity controls, budget tracking, single-store and split-basket comparisons, and pack-size comparisons.
+**All products, retailers and prices are fictional. They are not retailer offers or current market prices.** Lists are stored in this browser only; there are no accounts or cloud sync.
 
 ## Run locally
-
-Requires Node.js 20+ for the test suite. To preview the static app, run a local web server from the repository root, for example:
-
+Requires Node.js 20+ and Python 3 for the optional static server. Install the local Pages runtime and browser-test tools with `npm install --no-save wrangler @playwright/test`.
 ```bash
-python3 -m http.server 4173
+npm run dev
 ```
-
-Then open http://localhost:4173.
-
-Run the basket calculation tests:
-
-```bash
-npm test
-```
+Open http://127.0.0.1:4173. The server binds only to loopback, so it is not exposed to your LAN or the public internet by default. Stop it with Ctrl+C.
+Run unit tests with `npm test`. For browser tests, copy `.dev.vars.example` to `.dev.vars`, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The example credentials are for local tests only.
+After installing the local tools once, install Chromium with `npx playwright install chromium` and run `npm run test:browser`.
 
 ## Database preparation
-
 A first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).
 
 ## Data-provider rights review
-
 See [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.
 
-## Cloudflare staging preparation
-
-Cloudflare Pages staging instructions are in [CLOUDFLARE_STAGING_SETUP.md](docs/CLOUDFLARE_STAGING_SETUP.md). The root [`_headers`](/_headers) file provides the security headers for a Pages deployment. No Cloudflare account connection, project, deployment, Access policy or DNS change has been made yet.
+## Cloudflare staging
+Cloudflare Pages project `trolleyrand-staging` deploys the Git `staging` branch. Staging and preview URLs must be protected by Cloudflare Access before being shared. See [the staging security setup](docs/CLOUDFLARE_STAGING_SETUP.md). The root `_headers` file provides response security headers, including noindex; these headers are not access control.
 
 ## Release and data safeguards
-
-- Application development occurs on `staging`; `main` is reserved for explicitly approved releases.
 - No production release is approved.
 - No live payments, user accounts, retailer integrations or unlicensed data.
 - Do not scrape retailer websites or apps without permission.

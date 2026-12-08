@@ -12,12 +12,15 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: npm test
-      - run: npm install --no-save @playwright/test
+      - run: npm install --no-save @playwright/test wrangler
       - run: npx playwright install chromium
-      - run: npx playwright test
+      - run: printf 'STAGING_ADMIN_USER=ci-admin\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\n' > .dev.vars
+      - run: npx playwright test --reporter=line
+        timeout-minutes: 4

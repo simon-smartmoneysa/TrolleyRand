@@ -38,14 +38,22 @@ Cloudflare Git integration deploys pushes automatically and can create preview d
 
 ## Restrict staging access
 
-A `pages.dev` hostname is not private merely because the GitHub repository is private. Before sharing the URL:
+A `pages.dev` hostname is not private merely because the GitHub repository is private. Cloudflare's Pages preview Access policy protects hash-based preview hostnames only; it does not automatically protect the stable `trolleyrand-staging.pages.dev` hostname. Cloudflare's documented workaround requires separate protection for the base hostname and previews ([known issue](https://developers.cloudflare.com/pages/platform/known-issues/)).
 
-1. Configure a Cloudflare Access self-hosted application covering the exact staging hostname.
-2. Add an allow policy for the owner's chosen identity/email and deny other visitors.
-3. Test in a signed-in browser and a private/incognito browser. The signed-in owner should be allowed; an unauthenticated visitor should be blocked.
-4. Verify the Access policy protects the primary `trolleyrand-staging.pages.dev` hostname, not only per-commit preview hostnames.
+The existing preview Access policy is an email allowlist for the owner's account. The Cloudflare dashboard would not save a base-hostname Access application without activating Zero Trust billing setup. The Zero Trust Free plan is advertised at $0 per seat/month for up to 50 users, but this account's activation flow required a payment method, billing address, and consent to charge for usage beyond free limits. No payment details were entered and no plan was activated.
 
-Do not share the URL publicly until access restriction is confirmed. The `X-Robots-Tag: noindex, nofollow` header is an indexing hint, not an access-control mechanism.
+To avoid enabling billing, the staging branch now includes a temporary Pages Function Basic Auth middleware for the exact stable hostname `trolleyrand-staging.pages.dev`:
+
+1. Before deploying this middleware, set encrypted **Production** secrets in Pages > Settings > Variables and Secrets: `STAGING_ADMIN_USER` and `STAGING_ADMIN_PASSWORD`.
+2. Never put these credentials in Git, `.dev.vars` committed files, frontend JavaScript, or build output.
+3. If either secret is missing, the middleware fails closed with HTTP 503. With valid secrets, the browser prompts for the administrator username and password.
+4. Hash-based preview deployments are not handled by this middleware; they remain behind the existing Cloudflare Access email allowlist.
+5. Test the stable hostname without credentials (must return HTTP 401), with incorrect credentials (401), and with the administrator credentials (200).
+6. Set Pages Functions quota exhaustion behavior to **Fail closed**, so the static site is not served if the Functions request quota is exhausted.
+
+The middleware runs before static assets on the base hostname. Pages Functions requests count toward the Workers Free quota (100,000 requests/day); static assets would otherwise be free/unlimited. The traffic screenshot showed 309 requests in one hour, roughly 7,416/day if sustained, but monitor usage and keep the fail-closed setting. See [Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/) and [middleware](https://developers.cloudflare.com/pages/functions/middleware/).
+
+Do not share the URL publicly. `X-Robots-Tag: noindex, nofollow` is an indexing hint, not access control.
 
 ## Verification after deployment
 
