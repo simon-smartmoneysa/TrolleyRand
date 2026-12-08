@@ -19,7 +19,23 @@
     [10,'Dishwashing liquid','750 ml','Household','🧴',[2499,2699,2399],{amount:750,unit:'ml',baseAmount:1000,baseUnit:'L'}],
     [11,'Toilet paper','9 rolls','Household','🧻',[6999,7299,6799],{amount:9,unit:'roll',baseAmount:1,baseUnit:'roll'}],
     [12,'Fresh full cream milk','1 L','Dairy & eggs','🥛',[1749,1699,1849],{amount:1,unit:'L',baseAmount:1,baseUnit:'L'},'demo-family-000'],
-    [13,'Brown sandwich bread','350 g','Bakery','🍞',[1099,999,1199],{amount:350,unit:'g',baseAmount:1000,baseUnit:'kg'},'demo-family-001']
+    [13,'Brown sandwich bread','350 g','Bakery','🍞',[1099,999,1199],{amount:350,unit:'g',baseAmount:1000,baseUnit:'kg'},'demo-family-001'],
+    [14,'Plain yoghurt','1 kg','Dairy & eggs','🥣',[4499,4299,4699],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [15,'Butter','500 g','Dairy & eggs','🧈',[6999,7299,6799],{amount:500,unit:'g',baseAmount:1000,baseUnit:'kg'}],
+    [16,'Hot dog rolls','6 pack','Bakery','🥖',[2499,2699,2399],{amount:6,unit:'each',baseAmount:1,baseUnit:'each'}],
+    [17,'Oranges','1 kg','Fruit & veg','🍊',[2699,2499,2799],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [18,'Potatoes','2 kg','Fruit & veg','🥔',[3999,3799,4299],{amount:2,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [19,'Onions','1 kg','Fruit & veg','🧅',[1999,2199,1899],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [20,'Tomatoes','1 kg','Fruit & veg','🍅',[3299,3499,3099],{amount:1,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [21,'Maize meal','2.5 kg','Pantry','🌽',[3499,3699,3299],{amount:2.5,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [22,'White sugar','2 kg','Pantry','🧂',[3999,4199,3799],{amount:2,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [23,'Cake flour','2.5 kg','Pantry','🌾',[4299,4499,4099],{amount:2.5,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [24,'Baked beans','410 g','Pantry','🥫',[1499,1599,1399],{amount:410,unit:'g',baseAmount:1000,baseUnit:'kg'}],
+    [25,'Peanut butter','400 g','Pantry','🥜',[4999,4799,5199],{amount:400,unit:'g',baseAmount:1000,baseUnit:'kg'}],
+    [26,'Laundry detergent','2 kg','Household','🧺',[5999,6299,5799],{amount:2,unit:'kg',baseAmount:1,baseUnit:'kg'}],
+    [27,'Toilet cleaner','750 ml','Household','🧽',[2999,3199,2799],{amount:750,unit:'ml',baseAmount:1000,baseUnit:'L'}],
+    [28,'Refuse bags','20 pack','Household','🗑️',[3999,3799,4199],{amount:20,unit:'each',baseAmount:1,baseUnit:'each'}],
+    [29,'Paper towels','2 rolls','Household','🧻',[3299,3499,3199],{amount:2,unit:'roll',baseAmount:1,baseUnit:'roll'}]
   ];
   const products=rawProducts.map(([id,name,unit,category,emoji,prices,unitBasis,comparisonGroupId])=>({
     id,sku:'demo-'+String(id).padStart(3,'0'),comparisonGroupId:comparisonGroupId||'demo-family-'+String(id).padStart(3,'0'),name,packLabel:unit,category,emoji,unitBasis,
