@@ -1,5 +1,25 @@
 const {test,expect}=require('@playwright/test');
 
+async function overrideFirstProductPrices(page,mode){
+  await page.addInitScript((selectedMode)=>{
+    window.__trolleyRandPriceOverride=selectedMode;
+    Object.defineProperty(window,'TrolleyRandCatalogue',{
+      configurable:true,
+      set(api){
+        const original=api.toAppProducts.bind(api);
+        api.toAppProducts=(data)=>{
+          const products=original(data);
+          if(window.__trolleyRandPriceOverride==='one-store-missing')products[0].prices=[null,...products[0].prices.slice(1)];
+          if(window.__trolleyRandPriceOverride==='all-stores-missing')products[0].prices=products[0].prices.map(()=>null);
+          return products;
+        };
+        Object.defineProperty(window,'TrolleyRandCatalogue',{configurable:true,writable:true,value:api});
+      }
+    });
+  },mode);
+  await page.reload();
+}
+
 test.beforeEach(async({page})=>{
   await page.goto('/');
   await page.evaluate(()=>localStorage.clear());
@@ -190,28 +210,16 @@ test('restores multiple lists after reload and migrates an older single-list sav
 });
 
 test('marks missing store prices as incomplete instead of treating them as zero',async({page})=>{
-  await page.evaluate(()=>{
-    const original=window.BasketEngine.compare;
-    window.BasketEngine.compare=(products,items,count)=>{
-      const altered=products.map((product,index)=>index===0?{...product,prices:[null,...product.prices.slice(1)]}:product);
-      return original(altered,items,count);
-    };
-  });
+  await overrideFirstProductPrices(page,'one-store-missing');
   await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await expect(page.locator('#store-totals')).toContainText('Incomplete — 1 missing');
   await expect(page.locator('#store-totals')).not.toContainText('R0,00');
   await expect(page.locator('#split-total')).not.toContainText('R0,00');
-  await expect(page.locator('#saving-line')).toContainText('Potential saving');
+  await expect(page.locator('#saving-line')).toContainText('same price as the cheapest single store');
 });
 
 test('does not claim a complete basket when an item has no price at any store',async({page})=>{
-  await page.evaluate(()=>{
-    const original=window.BasketEngine.compare;
-    window.BasketEngine.compare=(products,items,count)=>{
-      const altered=products.map((product,index)=>index===0?{...product,prices:product.prices.map(()=>null)}:product);
-      return original(altered,items,count);
-    };
-  });
+  await overrideFirstProductPrices(page,'all-stores-missing');
   await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await expect(page.locator('#hero-total')).toHaveText('No complete basket');
   await expect(page.locator('#split-total')).toHaveText('Incomplete');
