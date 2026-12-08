@@ -1,0 +1,2 @@
+STAGING_ADMIN_USER=ci-admin
+STAGING_ADMIN_PASSWORD=ci-only-test-password
