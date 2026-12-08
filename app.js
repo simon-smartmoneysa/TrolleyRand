@@ -230,20 +230,26 @@ function exportList(){
 function renderComparison(){
   const result=BasketEngine.compare(products,list,stores.length);
   const totals=el('store-totals');totals.replaceChildren();
-  const cheapestIndex=result.totals.indexOf(result.cheapest);
+  const cheapestIndex=result.cheapest===null?-1:result.totals.indexOf(result.cheapest);
   stores.forEach((store,i)=>{
-    const row=document.createElement('div');row.className='store-row'+(i===cheapestIndex&&list.size?' best':'');
+    const unavailable=result.totals[i]===null;
+    const row=document.createElement('div');row.className='store-row'+(i===cheapestIndex&&list.size?' best':'')+(unavailable?' unavailable':'');
     const label=document.createElement('span');label.className='store-name';label.textContent=store;
-    if(i===cheapestIndex&&list.size){const best=document.createElement('span');best.className='best-label';best.textContent='LOWEST';label.append(best)}
-    const value=document.createElement('strong');value.textContent=money(result.totals[i]);
+    if(i===cheapestIndex&&list.size){const best=document.createElement('span');best.className='best-label';best.textContent='LOWEST COMPLETE';label.append(best)}
+    const value=document.createElement('strong');value.textContent=unavailable?'Incomplete — '+result.unavailableByStore[i]+' missing':money(result.totals[i]);
     row.append(label,value);totals.append(row);
   });
-  el('hero-total').textContent=money(result.cheapest);
-  el('split-total').textContent=money(result.split);
-  el('saving-line').textContent=list.size?(result.saving>0?'Potential saving by mixing stores: '+money(result.saving):'The split basket is the same price as the cheapest single store.'):'Add groceries to see the comparison.';
+  el('hero-total').textContent=result.cheapest===null?'No complete basket':money(result.cheapest);
+  el('split-total').textContent=result.split===null?'Incomplete':money(result.split);
+  if(!list.size)el('saving-line').textContent='Add groceries to see the comparison.';
+  else if(result.missingProductCount>0)el('saving-line').textContent=result.missingProductCount+' item(s) have no available price at any store. A complete basket cannot be calculated.';
+  else if(result.cheapest===null)el('saving-line').textContent='No single store has a complete priced basket. The split estimate uses the lowest available price for each item.';
+  else if(result.saving>0)el('saving-line').textContent='Potential saving by mixing stores: '+money(result.saving);
+  else el('saving-line').textContent='The split basket is the same price as the cheapest single store.';
   const budgetText=el('budget-message');
   const raw=el('budget').value;
   if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0){budgetText.textContent='Add a budget to track your spend.'}
+  else if(result.cheapest===null){budgetText.textContent='A complete single-store basket is not available, so the budget comparison is unavailable.'}
   else{
     const cents=Math.round(Number(raw)*100),difference=cents-result.cheapest;
     budgetText.textContent=difference>=0?'You are '+money(difference)+' under your cheapest single-store total.':'You are '+money(-difference)+' over your cheapest single-store total.';
