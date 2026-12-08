@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "dev": "wrangler pages dev . --ip 127.0.0.1 --port 4173",
+    "dev": "wrangler pages dev . --ip 127.0.0.1 --port 4173 --compatibility-date=2026-05-03",
     "test:browser": "playwright test",
     "dev:static": "python3 -m http.server 4173 --bind 127.0.0.1"
   },
