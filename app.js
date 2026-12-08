@@ -102,6 +102,13 @@ function renderProducts(){
   const term=el('search').value.trim().toLocaleLowerCase('en-ZA');
   const category=el('category').value;
   const filtered=products.filter(p=>(!category||p.category===category)&&(!term||p.name.toLocaleLowerCase('en-ZA').includes(term)||p.category.toLocaleLowerCase('en-ZA').includes(term)));
+  const sort=el('sort').value;
+  if(sort!=='recommended')filtered.sort((left,right)=>{
+    if(sort==='name-asc')return left.name.localeCompare(right.name,'en-ZA')||left.id-right.id;
+    const leftValue=sort==='price-asc'?lowestAvailable(left.prices):Math.min(...left.unitPrices);
+    const rightValue=sort==='price-asc'?lowestAvailable(right.prices):Math.min(...right.unitPrices);
+    return (leftValue===null?Infinity:leftValue)-(rightValue===null?Infinity:rightValue)||left.name.localeCompare(right.name,'en-ZA')||left.id-right.id;
+  });
   const root=el('products');root.replaceChildren();
   for(const p of filtered){
     const card=document.createElement('article');card.className='product-card';
@@ -265,6 +272,7 @@ function renderComparison(){
 function render(){renderProducts();renderBasket();renderComparison();save()}
 el('search').addEventListener('input',renderProducts);
 el('category').addEventListener('change',renderProducts);
+el('sort').addEventListener('change',renderProducts);
 el('budget').addEventListener('input',()=>{renderComparison();save()});
 el('clear').addEventListener('click',()=>{list.clear();render()});
 el('export-list').addEventListener('click',exportList);
