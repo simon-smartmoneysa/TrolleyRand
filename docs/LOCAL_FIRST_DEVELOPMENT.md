@@ -21,10 +21,13 @@ Unit tests:
 npm test
 ```
 Browser tests (first-time setup):
-```bash
+```powershell
+Copy-Item .dev.vars.example .dev.vars
 npx playwright install chromium
 npm run test:browser
 ```
+
+The example file contains throwaway test credentials only. Never use them on Cloudflare or reuse them as the real staging password. Keep your real production secrets only in Cloudflare's encrypted Pages settings.
 
 The browser suite runs against Wrangler Pages locally and includes a Basic Auth check for the staging hostname. CI creates a separate throwaway `.dev.vars` file with test-only credentials. For local auth testing, create your own untracked `.dev.vars` file; never reuse the production password.
 
