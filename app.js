@@ -113,8 +113,8 @@ function renderProducts(){
     const row=document.createElement('div');row.className='product-price-row';
     const price=document.createElement('span');price.className='product-price';price.textContent='From '+(lowestAvailable(p.prices)===null?'Price unavailable':money(lowestAvailable(p.prices)));
     const currentQty=list.get(p.id)||0;
-    const btn=document.createElement('button');btn.className='add-button'+(currentQty?' is-added':'');btn.type='button';btn.textContent=currentQty?'Added · Qty '+currentQty:'+';btn.setAttribute('aria-label',currentQty?'Add another '+p.name+' '+p.unit+' to trolley. Current quantity '+currentQty:'Add '+p.name+' '+p.unit+' to trolley');btn.title=currentQty?'In your trolley: '+currentQty+'. Click to add one more.':'Add to trolley';btn.addEventListener('click',()=>add(p.id));
-    row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);
+    const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add one '+p.name+' '+p.unit+' to trolley'+(currentQty?'. Current quantity '+currentQty:''));btn.title=currentQty?'In your trolley: '+currentQty+'. Click + to add one more.':'Add to trolley';btn.addEventListener('click',()=>add(p.id));
+    if(currentQty){const quantity=document.createElement('span');quantity.className='qty-indicator';quantity.textContent='Added · Qty '+currentQty;quantity.setAttribute('aria-label','Currently in trolley, quantity '+currentQty);row.append(price,quantity,btn)}else row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);
     const comparable=TrolleyRandCatalogue.findComparableProducts(catalogue,p.id);
     if(comparable.length>1){
       const compareButton=document.createElement('button');compareButton.type='button';compareButton.className='compare-pack-button';
@@ -132,8 +132,8 @@ function renderProducts(){
           const packPrice=document.createElement('span');packPrice.textContent='From '+money(lowestAvailable(variantProduct.prices));
           const perUnit=document.createElement('span');perUnit.textContent=money(Math.min(...variant.unitPrices))+' / '+variant.unitPriceUnit;
           const variantQty=list.get(variant.id)||0;
-          const addVariant=document.createElement('button');addVariant.type='button';addVariant.className=variantQty?'is-added':'';addVariant.textContent=variantQty?'Added · Qty '+variantQty:'Add';addVariant.setAttribute('aria-label',variantQty?'Add another '+variant.name+' '+variant.packLabel+' to trolley. Current quantity '+variantQty:'Add '+variant.name+' '+variant.packLabel+' to trolley');addVariant.title=variantQty?'In your trolley: '+variantQty+'. Click to add one more.':'Add to trolley';addVariant.addEventListener('click',()=>add(variant.id));
-          variantRow.append(pack,packPrice,perUnit,addVariant);comparison.append(variantRow);
+          const addVariant=document.createElement('button');addVariant.type='button';addVariant.textContent='Add';addVariant.setAttribute('aria-label','Add '+variant.name+' '+variant.packLabel+' to trolley'+(variantQty?'. Current quantity '+variantQty:''));addVariant.title=variantQty?'In your trolley: '+variantQty+'. Click Add to add one more.':'Add to trolley';addVariant.addEventListener('click',()=>add(variant.id));
+          if(variantQty){const quantity=document.createElement('span');quantity.className='qty-indicator';quantity.textContent='Qty '+variantQty;quantity.setAttribute('aria-label','Currently in trolley, quantity '+variantQty);variantRow.append(pack,packPrice,perUnit,quantity,addVariant)}else variantRow.append(pack,packPrice,perUnit,addVariant);comparison.append(variantRow);
         }
         const note=document.createElement('small');note.textContent='Fictional demonstration prices only. Unit prices help compare pack sizes; they are not live offers.';comparison.append(note);
         card.append(comparison);
