@@ -188,3 +188,40 @@ test('restores multiple lists after reload and migrates an older single-list sav
   await expect(page.locator('#budget')).toHaveValue('450');
   await expect(page.locator('#list-select option')).toHaveCount(1);
 });
+
+test('marks missing store prices as incomplete instead of treating them as zero',async({page})=>{
+  await page.evaluate(()=>{
+    const original=window.BasketEngine.compare;
+    window.BasketEngine.compare=(products,items,count)=>{
+      const altered=products.map((product,index)=>index===0?{...product,prices:[null,...product.prices.slice(1)]}:product);
+      return original(altered,items,count);
+    };
+  });
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
+  await expect(page.locator('#store-totals')).toContainText('Incomplete — 1 missing');
+  await expect(page.locator('#store-totals')).not.toContainText('R0,00');
+  await expect(page.locator('#split-total')).not.toContainText('R0,00');
+  await expect(page.locator('#saving-line')).toContainText('Potential saving');
+});
+
+test('does not claim a complete basket when an item has no price at any store',async({page})=>{
+  await page.evaluate(()=>{
+    const original=window.BasketEngine.compare;
+    window.BasketEngine.compare=(products,items,count)=>{
+      const altered=products.map((product,index)=>index===0?{...product,prices:product.prices.map(()=>null)}:product);
+      return original(altered,items,count);
+    };
+  });
+  await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
+  await expect(page.locator('#hero-total')).toHaveText('No complete basket');
+  await expect(page.locator('#split-total')).toHaveText('Incomplete');
+  await expect(page.locator('#saving-line')).toContainText('no available price at any store');
+  await page.locator('#budget').fill('500');
+  await expect(page.locator('#budget-message')).toContainText('budget comparison is unavailable');
+  const downloadPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download list (CSV)'}).click();
+  const download=await downloadPromise;
+  const csv=await require('node:fs/promises').readFile(await download.path(),'utf8');
+  expect(csv).toContain('Unavailable');
+  expect(csv).toContain('Incomplete — one or more prices unavailable');
+});
