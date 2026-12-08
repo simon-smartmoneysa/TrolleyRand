@@ -10,7 +10,7 @@ See [the local-first development workflow](docs/LOCAL_FIRST_DEVELOPMENT.md).
 - Run Node and Playwright checks.
 - Open a pull request into `staging`; GitHub Actions must pass before merge.
 - Cloudflare Pages deploys the `staging` branch only after an approved merge.
-- Staging is private behind Cloudflare Access. Only the administrator email allowlist should be admitted.
+- Existing hash-based preview URLs are protected by Cloudflare Access. The stable staging hostname is **not yet locked**; draft PR #6 adds administrator authentication, which must pass CI and be deployed with encrypted Cloudflare secrets before staging can be described as private.
 - `main` is production/release-only and requires explicit user approval.
 Do not work directly on `staging` for routine feature development. Do not publish preview URLs or share staging links.
 
