@@ -55,10 +55,10 @@ test('sorts the filtered catalogue by price, unit price and name',async({page})=
   await sort.selectOption('unit-price-asc');
   const cards=page.locator('.product-card');
   await expect(cards).toHaveCount(9);
-  const firstPrice=await cards.first().locator('.product-unit-price').textContent();
-  const lastPrice=await cards.last().locator('.product-unit-price').textContent();
-  expect(firstPrice).toBeTruthy();
-  expect(lastPrice).toBeTruthy();
+  const unitPriceLabels=await cards.locator('.product-unit-price').allTextContents();
+  const unitPrices=unitPriceLabels.map(label=>Number(label.replace(/[^\\d,]/g,'').replace(',','.')));
+  expect(unitPrices.every(Number.isFinite)).toBeTruthy();
+  expect(unitPrices).toEqual([...unitPrices].sort((left,right)=>left-right));
 });
 
 test('adds items, changes quantities and compares store and split totals',async({page})=>{
