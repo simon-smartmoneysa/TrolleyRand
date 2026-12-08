@@ -1,10 +1,10 @@
 # TrolleyRand — Project Status and Handover
 
-Last checked: 7 December 2026  
+Last checked: 8 December 2026  
 Domain: https://trolleyrand.co.za  
 Repository: https://github.com/simon-smartmoneysa/TrolleyRand  
 Development branch: `staging`  
-Latest verified CI run: [47912701262](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/47912701262) on commit `5ea24083c626b6870fc5f4484f959616548b3e7a`.
+Latest verified staging security CI run: [48123437065](https://github.com/simon-smartmoneysa/TrolleyRand/actions/runs/48123437065) on the merged local-first security change.
 
 Production is not approved. Do not merge to `main`, deploy, change DNS or spend money without explicit approval.
 
@@ -100,6 +100,18 @@ When the user says “continue”, proceed with the next safe, low-cost implemen
 - `npm run dev` uses Wrangler Pages on loopback (`127.0.0.1:4173`); Playwright browser tests are being moved to the same local Pages runtime.
 - Cloudflare Access currently protects preview hash URLs with an email allowlist for the owner's account. The stable base hostname is not protected by that wildcard app.
 - The Cloudflare Zero Trust Free plan is $0/seat/month for up to 50 users, but the account's activation flow required a payment method and consent to overage charges. No payment details were entered and no plan was activated.
-- A Pages Function Basic Auth middleware is being prepared to protect only `trolleyrand-staging.pages.dev`, using encrypted production secrets `STAGING_ADMIN_USER` and `STAGING_ADMIN_PASSWORD`. It fails closed if secrets are missing. It is not yet deployed; secrets and Pages fail-closed runtime setting must be configured before merge/deployment.
+- A Pages Function Basic Auth middleware protects only `trolleyrand-staging.pages.dev`, using encrypted Production secrets `STAGING_ADMIN_USER` and `STAGING_ADMIN_PASSWORD`. It fails closed if secrets are missing. The change was merged to `staging`; the owner verified successful login and rejection of incorrect credentials in Microsoft Edge InPrivate. Preview hash URLs remain a separate Cloudflare Access policy; preview branch deployments are disabled.
 - Cloudflare Pages Functions count against the Workers Free allowance of 100,000 requests/day. The observed 309 requests/hour would be about 7,416/day if sustained. Monitor this and keep quota exhaustion set to fail closed.
 - No DNS, custom domains, paid Cloudflare plan, production branch or `main` changes were made.
+
+
+## Local verification update (8 December 2026)
+
+The owner completed local setup on Windows using Node.js, Git, npm and Microsoft Edge. The local Wrangler Pages server started successfully on `http://127.0.0.1:4173`; the browser loaded the catalogue, stylesheet, engine and app scripts with HTTP 200 responses. Manual checks confirmed search, add/quantity controls, trolley count, split-basket estimate and overall trolley budget.
+
+- Node unit tests: 26 passed, 0 failed.
+- Playwright browser tests: 18 passed, 0 failed, after installing Playwright Chromium and creating an untracked local `.dev.vars` from `.dev.vars.example`.
+- Total locally verified automated tests: 44 passed, 0 failed.
+- These are local results reported from the owner's Windows machine; they are not a new GitHub Actions run. The test-only `.dev.vars` file is ignored by Git and must never contain real Cloudflare credentials.
+
+The README and this status file supersede older statements above that the stable staging hostname was not yet protected or that the middleware was still being prepared. No production release, DNS change, paid service, database activation or live data integration was performed.
