@@ -8,7 +8,7 @@ let shoppingLists=[{id:'list-1',name:'My shopping list',items:list,budget:''}];
 let activeListId='list-1';
 const expandedComparisons=new Set();
 const el=id=>document.getElementById(id);
-const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
+const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);\nconst lowestAvailable=prices=>prices.filter(Number.isSafeInteger).reduce((best,value)=>best===null||value<best?value:best,null);
 const storageKey='trolleyrand.demo.v2';
 
 function activeList(){return shoppingLists.find(item=>item.id===activeListId)||shoppingLists[0]}
@@ -110,7 +110,7 @@ function renderProducts(){
     const unit=document.createElement('div');unit.className='product-unit';unit.textContent=p.unit;
     const unitPrice=document.createElement('div');unitPrice.className='product-unit-price';unitPrice.textContent='From '+money(Math.min(...p.unitPrices))+' / '+p.unitPriceUnit;
     const row=document.createElement('div');row.className='product-price-row';
-    const price=document.createElement('span');price.className='product-price';price.textContent='From '+money(Math.min(...p.prices));
+    const price=document.createElement('span');price.className='product-price';price.textContent='From '+money(lowestAvailable(p.prices));
     const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add '+p.name+' '+p.unit+' to trolley');btn.addEventListener('click',()=>add(p.id));
     row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);
     const comparable=TrolleyRandCatalogue.findComparableProducts(catalogue,p.id);
@@ -150,7 +150,7 @@ function buildShareText(){
     total+=lineTotal;
     lines.push(p.name+' ('+p.unit+') × '+q+' — from '+money(lineTotal));
   }
-  lines.push('','Lowest demo basket total: '+money(total));
+  lines.push('','Lowest demo basket total: '+(total===null?'incomplete — one or more prices unavailable':money(total)));
   if(el('budget').value)lines.push('My budget: '+money(Math.round(Number(el('budget').value)*100)));
   lines.push('','DEMO ONLY: all products, stores and prices are fictional examples, not live retailer offers.');
   return lines.join('\n');
@@ -219,7 +219,7 @@ function exportList(){
     grandTotal+=lowest;
     rows.push([p.name,p.unit,q,...p.prices.map(price=>money(price)),money(lowest)]);
   }
-  rows.push(['','','','','','','Lowest demo basket total',money(grandTotal)]);
+  rows.push(['','','','','','','Lowest demo basket total',grandTotal===null?'Incomplete — one or more prices unavailable':money(grandTotal)]);
   rows.push(['Budget (if entered)',el('budget').value?money(Math.round(Number(el('budget').value)*100)):'Not set']);
   const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
