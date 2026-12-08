@@ -25,7 +25,7 @@ npm run dev
 ```
 Open http://127.0.0.1:4173. The server binds only to loopback, so it is not exposed to your LAN or the public internet by default. Stop it with Ctrl+C.
 Run unit tests with `npm test`. The Playwright browser suite runs against Wrangler Pages locally with `npm run test:browser`.
-Install browser-test tooling when needed, then run `npm install --no-save @playwright/test`, `npx playwright install chromium`, and `npm run test:browser`.
+After installing the local tools once, install Chromium with `npx playwright install chromium` and run `npm run test:browser`.
 
 ## Database preparation
 A first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).
