@@ -42,13 +42,10 @@ The browser suite runs against Wrangler Pages locally and includes a Basic Auth 
 - The staging branch is the only branch connected to Cloudflare Pages as its deployment branch. Do not enable public preview deployments.
 
 ## Staging access policy
-- Protect the exact base hostname `trolleyrand-staging.pages.dev`.
-- Protect preview deployment hostnames `*.trolleyrand-staging.pages.dev` separately.
-- Allow only the owner's administrator email: `simon.smartmoneysa@gmail.com`.
-- Use Cloudflare Access one-time PIN to that allowlisted mailbox; never store an Access password or OTP in source code.
-- Keep Access session duration short (recommended 8 hours or less for a development environment).
-- Test the base hostname and a preview URL in a fresh signed-out/incognito browser. Both must show the Access login gate; the approved admin must be able to sign in.
-- Never assume `X-Robots-Tag: noindex` or a private GitHub repository protects a public Pages URL.
+- **Stable base hostname:** `trolleyrand-staging.pages.dev` is protected by the Pages Function Basic Auth middleware in PR #6. Before deployment, configure encrypted Production secrets `STAGING_ADMIN_USER` and `STAGING_ADMIN_PASSWORD` in Cloudflare Pages. Missing secrets fail closed with HTTP 503; missing or incorrect credentials receive HTTP 401. Never put real credentials in Git, `.dev.vars`, browser code or chat.
+- **Preview hostnames:** hash-based preview deployments remain protected separately by the existing Cloudflare Access email allowlist for the owner's account. Preview branch deployments are currently disabled, so no new preview URLs should be created.
+- After deployment, test the base hostname in a fresh signed-out/incognito browser: no credentials and incorrect credentials must be rejected; the administrator credentials must allow access. If preview deployments are ever re-enabled, verify their Access gate separately.
+- Keep `X-Robots-Tag: noindex` as a supplementary indexing hint only; it is not access control. A private GitHub repository does not make a public Pages URL private.
 
 ## Development data and secrets
 - Continue using fictional demonstration products, stores and prices only.
@@ -62,8 +59,8 @@ The browser suite runs against Wrangler Pages locally and includes a Basic Auth 
 - [ ] Playwright browser tests pass.
 - [ ] PR targets `staging` and CI is green.
 - [ ] Cloudflare deployment commit matches the merged staging commit.
-- [ ] Base `pages.dev` hostname requires Access.
-- [ ] Preview deployment hostname requires Access.
-- [ ] Unauthenticated incognito checks are blocked on both.
-- [ ] Administrator email can authenticate successfully.
+- [ ] Encrypted Cloudflare Production secrets `STAGING_ADMIN_USER` and `STAGING_ADMIN_PASSWORD` are configured.
+- [ ] Base `pages.dev` hostname rejects missing and incorrect Basic Auth credentials.
+- [ ] Base `pages.dev` hostname serves the app only with the administrator credentials.
+- [ ] Existing preview Access policy remains enabled (verify if preview deployments are re-enabled).
 - [ ] No custom domain, DNS, paid feature or production setting was changed.
