@@ -59,7 +59,8 @@ test('adds items, changes quantities and compares store and split totals',async(
 test('tracks budget and persists the list in this browser',async({page})=>{
   await page.getByRole('button',{name:'Add Brown sandwich bread 700 g to trolley'}).click();
   await page.locator('#budget').fill('10');
-  await expect(page.locator('#budget-message')).toContainText('over');
+  await expect(page.locator('#budget-message')).toContainText('over your R10,00 budget');
+  await expect(page.locator('#budget-message')).toContainText('lowest estimated basket');
   await page.reload();
   await expect(page.locator('#basket-count')).toHaveText('1 item');
   await expect(page.locator('#budget')).toHaveValue('10');
