@@ -24,7 +24,7 @@ Requires Node.js 20+ and Python 3 for the optional static server. Install the lo
 npm run dev
 ```
 Open http://127.0.0.1:4173. The server binds only to loopback, so it is not exposed to your LAN or the public internet by default. Stop it with Ctrl+C.
-Run unit tests with `npm test`. The Playwright browser suite runs against Wrangler Pages locally with `npm run test:browser`.
+Run unit tests with `npm test`. For browser tests, copy `.dev.vars.example` to `.dev.vars`, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The example credentials are for local tests only.
 After installing the local tools once, install Chromium with `npx playwright install chromium` and run `npm run test:browser`.
 
 ## Database preparation
