@@ -40,6 +40,10 @@ A first Supabase schema and row-level-security migration is prepared under `supa
 
 See [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.
 
+## Cloudflare staging preparation
+
+Cloudflare Pages staging instructions are in [CLOUDFLARE_STAGING_SETUP.md](docs/CLOUDFLARE_STAGING_SETUP.md). The root [`_headers`](/_headers) file provides the security headers for a Pages deployment. No Cloudflare account connection, project, deployment, Access policy or DNS change has been made yet.
+
 ## Release and data safeguards
 
 - Application development occurs on `staging`; `main` is reserved for explicitly approved releases.
