@@ -47,6 +47,7 @@ test('adds items, changes quantities and compares store and split totals',async(
   await page.getByRole('button',{name:'Add Fresh full cream milk 2 L to trolley'}).click();
   await page.getByRole('button',{name:'Add Brown sandwich bread 700 g to trolley'}).click();
   await expect(page.locator('#basket-count')).toHaveText('2 items');
+  await expect(page.locator('#basket-empty')).toBeHidden();
   await expect(page.locator('#hero-total')).toContainText('52,98');
   await expect(page.locator('#split-total')).toContainText('50,98');
   await page.getByRole('button',{name:'Increase Fresh full cream milk'}).click();
