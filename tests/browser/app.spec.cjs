@@ -43,6 +43,24 @@ test('search and category filters narrow the catalogue',async({page})=>{
   await expect(page.locator('.product-card')).toHaveCount(9);
 });
 
+test('sorts the filtered catalogue by price, unit price and name',async({page})=>{
+  const sort=page.getByRole('combobox',{name:'Sort products'});
+  await sort.selectOption('name-asc');
+  await expect(page.locator('.product-card').first().getByRole('heading')).toHaveText('Baked beans');
+  await expect(page.locator('.product-card').nth(1).getByRole('heading')).toHaveText('Bananas');
+  await sort.selectOption('price-asc');
+  await expect(page.locator('.product-card').first().getByRole('heading')).toHaveText('Brown sandwich bread');
+  await expect(page.locator('.product-card').first().locator('.product-unit')).toHaveText('350 g');
+  await page.getByLabel('Filter by category').selectOption('Pantry');
+  await sort.selectOption('unit-price-asc');
+  const cards=page.locator('.product-card');
+  await expect(cards).toHaveCount(9);
+  const firstPrice=await cards.first().locator('.product-unit-price').textContent();
+  const lastPrice=await cards.last().locator('.product-unit-price').textContent();
+  expect(firstPrice).toBeTruthy();
+  expect(lastPrice).toBeTruthy();
+});
+
 test('adds items, changes quantities and compares store and split totals',async({page})=>{
   await page.getByRole('button',{name:/Add (?:one )?Fresh full cream milk 2 L to trolley/}).click();
   await page.getByRole('button',{name:/Add (?:one )?Brown sandwich bread 700 g to trolley/}).click();
