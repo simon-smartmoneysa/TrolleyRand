@@ -5,7 +5,7 @@ Private development project for [trolleyrand.co.za](https://trolleyrand.co.za).
 ## Current prototype
 
 The staging branch contains a browser-based grocery shopping demo with:
-- A structured, fictional catalogue of 14 grocery products (`catalog.js`).
+- A structured, fictional catalogue of 30 grocery products (`catalog.js`).
 - Three fictional demo stores with separate price observations in integer cents, including source type, licence status and timestamp metadata.
 - Product search and category filters.
 - Multiple named shopping lists with create, switch, rename and delete controls, stored in this browser.
