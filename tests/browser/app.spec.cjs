@@ -28,7 +28,7 @@ test.beforeEach(async({page})=>{
 
 test('renders clearly labelled fictional demo catalogue',async({page})=>{
   await expect(page.getByText('DEMO MODE · ALL PRICES ARE FICTIONAL')).toBeVisible();
-  await expect(page.locator('.product-card')).toHaveCount(14);
+  await expect(page.locator('.product-card')).toHaveCount(30);
   await expect(page.getByText('The products, stores and prices below are fictional examples',{exact:false})).toBeVisible();
   await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Brown sandwich bread'})}).first().locator('.product-unit-price')).toContainText('25,70');
   await expect(page.locator('.product-card').filter({has:page.getByRole('heading',{name:'Fresh full cream milk'})}).first().locator('.product-unit-price')).toContainText('16,50');
@@ -40,7 +40,7 @@ test('search and category filters narrow the catalogue',async({page})=>{
   await expect(page.getByRole('heading',{name:'Fresh full cream milk'})).toHaveCount(2);
   await page.getByRole('searchbox',{name:'Search groceries'}).fill('');
   await page.getByLabel('Filter by category').selectOption('Pantry');
-  await expect(page.locator('.product-card')).toHaveCount(4);
+  await expect(page.locator('.product-card')).toHaveCount(9);
 });
 
 test('adds items, changes quantities and compares store and split totals',async({page})=>{
