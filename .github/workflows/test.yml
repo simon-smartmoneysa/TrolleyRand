@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: 20
       - run: npm test
-      - run: npm install --no-save @playwright/test
+      - run: npm install --no-save @playwright/test wrangler
       - run: npx playwright install chromium
+      - run: printf 'STAGING_ADMIN_USER=ci-admin\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\n' > .dev.vars
       - run: npx playwright test
