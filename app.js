@@ -222,7 +222,7 @@ function exportList(){
     if(lowest===null)grandTotal=null;else if(grandTotal!==null)grandTotal+=lowest;
     rows.push([p.name,p.unit,q,...p.prices.map(price=>price===null?'Unavailable':money(price)),lowest===null?'Unavailable':money(lowest)]);
   }
-  rows.push(['','','','','','','Lowest demo basket total',grandTotal===null?'Incomplete — one or more prices unavailable':(grandTotal===null?'Incomplete — one or more prices unavailable':money(grandTotal))]);
+  rows.push(['','','','','','','Lowest demo basket total',grandTotal===null?'Incomplete — one or more prices unavailable':money(grandTotal)]);
   rows.push(['Budget (if entered)',el('budget').value?money(Math.round(Number(el('budget').value)*100)):'Not set']);
   const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
