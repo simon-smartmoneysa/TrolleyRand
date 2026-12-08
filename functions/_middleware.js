@@ -22,10 +22,11 @@ function unauthorized() {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  const requestHost = (context.request.headers.get('Host') || url.host).split(':')[0].toLowerCase();
 
   // Hash-based preview deployments are separately protected by Cloudflare Access.
   // Only the stable staging hostname is protected by this temporary admin login.
-  if (url.hostname !== 'trolleyrand-staging.pages.dev') {
+  if (requestHost !== 'trolleyrand-staging.pages.dev') {
     return context.next();
   }
 
