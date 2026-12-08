@@ -8,7 +8,8 @@ let shoppingLists=[{id:'list-1',name:'My shopping list',items:list,budget:''}];
 let activeListId='list-1';
 const expandedComparisons=new Set();
 const el=id=>document.getElementById(id);
-const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);\nconst lowestAvailable=prices=>prices.filter(Number.isSafeInteger).reduce((best,value)=>best===null||value<best?value:best,null);
+const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
+const lowestAvailable=prices=>prices.filter(Number.isSafeInteger).reduce((best,value)=>best===null||value<best?value:best,null);
 const storageKey='trolleyrand.demo.v2';
 
 function activeList(){return shoppingLists.find(item=>item.id===activeListId)||shoppingLists[0]}
@@ -110,7 +111,7 @@ function renderProducts(){
     const unit=document.createElement('div');unit.className='product-unit';unit.textContent=p.unit;
     const unitPrice=document.createElement('div');unitPrice.className='product-unit-price';unitPrice.textContent='From '+money(Math.min(...p.unitPrices))+' / '+p.unitPriceUnit;
     const row=document.createElement('div');row.className='product-price-row';
-    const price=document.createElement('span');price.className='product-price';price.textContent='From '+money(lowestAvailable(p.prices));
+    const price=document.createElement('span');price.className='product-price';price.textContent='From '+(lowestAvailable(p.prices)===null?'Price unavailable':money(lowestAvailable(p.prices)));
     const btn=document.createElement('button');btn.className='add-button';btn.type='button';btn.textContent='+';btn.setAttribute('aria-label','Add '+p.name+' '+p.unit+' to trolley');btn.addEventListener('click',()=>add(p.id));
     row.append(price,btn);card.append(emoji,cat,name,unit,unitPrice,row);
     const comparable=TrolleyRandCatalogue.findComparableProducts(catalogue,p.id);
@@ -127,7 +128,7 @@ function renderProducts(){
           const variantProduct=products[variant.id];
           const variantRow=document.createElement('div');variantRow.className='pack-comparison-row';
           const pack=document.createElement('span');pack.textContent=variant.packLabel;
-          const packPrice=document.createElement('span');packPrice.textContent='From '+money(Math.min(...variantProduct.prices));
+          const packPrice=document.createElement('span');packPrice.textContent='From '+money(lowestAvailable(variantProduct.prices));
           const perUnit=document.createElement('span');perUnit.textContent=money(Math.min(...variant.unitPrices))+' / '+variant.unitPriceUnit;
           const addVariant=document.createElement('button');addVariant.type='button';addVariant.textContent='Add';addVariant.setAttribute('aria-label','Add '+variant.name+' '+variant.packLabel+' to trolley');addVariant.addEventListener('click',()=>add(variant.id));
           variantRow.append(pack,packPrice,perUnit,addVariant);comparison.append(variantRow);
@@ -146,9 +147,10 @@ function buildShareText(){
   let total=0;
   for(const [id,q] of list){
     const p=products[id];
-    const lineTotal=Math.min(...p.prices)*q;
-    total+=lineTotal;
-    lines.push(p.name+' ('+p.unit+') × '+q+' — from '+money(lineTotal));
+    const unitPrice=lowestAvailable(p.prices);
+    const lineTotal=unitPrice===null?null:unitPrice*q;
+    if(lineTotal===null)total=null;else if(total!==null)total+=lineTotal;
+    lines.push(p.name+' ('+p.unit+') × '+q+' — '+(lineTotal===null?'price unavailable':'from '+money(lineTotal)));
   }
   lines.push('','Lowest demo basket total: '+(total===null?'incomplete — one or more prices unavailable':money(total)));
   if(el('budget').value)lines.push('My budget: '+money(Math.round(Number(el('budget').value)*100)));
@@ -186,7 +188,7 @@ function renderBasket(){
     const details=document.createElement('div');
     const name=document.createElement('span');name.className='basket-name';name.textContent=p.name;
     const unit=document.createElement('span');unit.className='basket-unit';unit.textContent=p.unit+' · Qty '+q;
-    const total=document.createElement('span');total.className='basket-line-total';total.textContent='From '+money(Math.min(...p.prices)*q);
+    const total=document.createElement('span');total.className='basket-line-total';const availablePrice=lowestAvailable(p.prices);total.textContent=availablePrice===null?'Price unavailable':'From '+money(availablePrice*q);
     details.append(name,unit,total);
     const controls=document.createElement('div');controls.className='quantity-controls';
     const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease '+p.name);minus.onclick=()=>{if(q<=1)list.delete(id);else list.set(id,q-1);render()};
@@ -215,11 +217,12 @@ function exportList(){
   let grandTotal=0;
   for(const [id,q] of list){
     const p=products[id];
-    const lowest=Math.min(...p.prices)*q;
-    grandTotal+=lowest;
-    rows.push([p.name,p.unit,q,...p.prices.map(price=>money(price)),money(lowest)]);
+    const unitPrice=lowestAvailable(p.prices);
+    const lowest=unitPrice===null?null:unitPrice*q;
+    if(lowest===null)grandTotal=null;else if(grandTotal!==null)grandTotal+=lowest;
+    rows.push([p.name,p.unit,q,...p.prices.map(price=>price===null?'Unavailable':money(price)),lowest===null?'Unavailable':money(lowest)]);
   }
-  rows.push(['','','','','','','Lowest demo basket total',grandTotal===null?'Incomplete — one or more prices unavailable':money(grandTotal)]);
+  rows.push(['','','','','','','Lowest demo basket total',grandTotal===null?'Incomplete — one or more prices unavailable':(grandTotal===null?'Incomplete — one or more prices unavailable':money(grandTotal))]);
   rows.push(['Budget (if entered)',el('budget').value?money(Math.round(Number(el('budget').value)*100)):'Not set']);
   const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
