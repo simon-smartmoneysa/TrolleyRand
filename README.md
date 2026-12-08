@@ -19,12 +19,12 @@ The staging branch contains a browser-based grocery shopping demo with a fiction
 **All products, retailers and prices are fictional. They are not retailer offers or current market prices.** Lists are stored in this browser only; there are no accounts or cloud sync.
 
 ## Run locally
-Requires Python 3 for the static server and Node.js 20+ for tests.
+Requires Node.js 20+ and Python 3 for the optional static server. Install the local Pages runtime and browser-test tools with `npm install --no-save wrangler @playwright/test`.
 ```bash
 npm run dev
 ```
 Open http://127.0.0.1:4173. The server binds only to loopback, so it is not exposed to your LAN or the public internet by default. Stop it with Ctrl+C.
-Run unit tests with `npm test`.
+Run unit tests with `npm test`. The Playwright browser suite runs against Wrangler Pages locally with `npm run test:browser`.
 Install browser-test tooling when needed, then run `npm install --no-save @playwright/test`, `npx playwright install chromium`, and `npm run test:browser`.
 
 ## Database preparation
