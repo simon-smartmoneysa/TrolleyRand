@@ -252,10 +252,10 @@ function renderComparison(){
   const budgetText=el('budget-message');
   const raw=el('budget').value;
   if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0){budgetText.textContent='Add a budget to track your spend.'}
-  else if(result.cheapest===null){budgetText.textContent='A complete single-store basket is not available, so the budget comparison is unavailable.'}
+  else if(result.split===null){budgetText.textContent='A complete split-store basket is not available, so the budget comparison is unavailable.'}
   else{
-    const cents=Math.round(Number(raw)*100),difference=cents-result.cheapest;
-    budgetText.textContent=difference>=0?'You are '+money(difference)+' under your cheapest single-store total.':'You are '+money(-difference)+' over your cheapest single-store total.';
+    const cents=Math.round(Number(raw)*100),difference=cents-result.split;
+    budgetText.textContent=difference>=0?'Your lowest estimated basket is '+money(difference)+' under your '+money(cents)+' budget.':'Your lowest estimated basket is '+money(-difference)+' over your '+money(cents)+' budget.';
     budgetText.style.color=difference>=0?'#176747':'#a34b40';
   }
 }
