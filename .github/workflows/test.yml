@@ -39,6 +39,8 @@ jobs:
             package-lock.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Enforce a clean dependency audit
+        run: npm audit --audit-level=low
       - run: npx playwright install chromium
       - run: printf 'STAGING_ADMIN_USER=ci-admin\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\n' > .dev.vars
       - run: npx playwright test --reporter=line
