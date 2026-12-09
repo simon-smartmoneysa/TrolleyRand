@@ -20,6 +20,16 @@ jobs:
           node-version: 20
       - run: npm test
       - run: npm install --no-save @playwright/test wrangler
+      - name: Capture dependency audit report
+        run: npm audit --json > npm-audit.json || true
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          if-no-files-found: warn
+          retention-days: 14
       - run: npx playwright install chromium
       - run: printf 'STAGING_ADMIN_USER=ci-admin\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\n' > .dev.vars
       - run: npx playwright test --reporter=line
