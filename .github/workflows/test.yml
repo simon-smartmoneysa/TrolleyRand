@@ -20,6 +20,8 @@ jobs:
           node-version: 20
       - run: npm test
       - run: npm install --no-save @playwright/test wrangler
+      - name: Create lockfile for dependency audit
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund @playwright/test wrangler
       - name: Capture dependency audit report
         run: npm audit --json > npm-audit.json || true
       - name: Upload dependency audit report
