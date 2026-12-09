@@ -40,6 +40,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - run: npx playwright install chromium
-      - run: printf 'STAGING_ADMIN_USER=ci-admin\\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\\n' > .dev.vars
+      - run: printf 'STAGING_ADMIN_USER=ci-admin\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\n' > .dev.vars
       - run: npx playwright test --reporter=line
         timeout-minutes: 4
