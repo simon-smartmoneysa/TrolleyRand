@@ -266,3 +266,34 @@ test('does not claim a complete basket when an item has no price at any store',a
   expect(csv).toContain('Unavailable');
   expect(csv).toContain('Incomplete — one or more prices unavailable');
 });
+
+test('keeps the recovery warning visible when saved JSON is corrupt',async({page})=>{
+  await page.evaluate(()=>localStorage.setItem('trolleyrand.demo.v2','{not valid JSON'));
+  await page.reload();
+  await expect(page.locator('#storage')).toContainText('Could not restore the previous demo lists');
+  await expect(page.locator('#storage')).toContainText('Your new list is saved only in this browser');
+});
+
+test('remains usable when browser storage reads and writes are blocked',async({page})=>{
+  await page.addInitScript(()=>{
+    Storage.prototype.getItem=()=>{throw new DOMException('Blocked','SecurityError')};
+    Storage.prototype.setItem=()=>{throw new DOMException('Blocked','SecurityError')};
+  });
+  await page.reload();
+  await expect(page.locator('#storage')).toContainText('Browser storage is unavailable');
+  await page.getByRole('button',{name:/Add (?:one )?Fresh full cream milk 2 L to trolley/}).click();
+  await expect(page.locator('#basket-count')).toHaveText('1 item');
+  await expect(page.locator('#storage')).toContainText('Browser storage is unavailable');
+});
+
+test('keeps the shopping session usable and warns when storage writes fail',async({page})=>{
+  await page.addInitScript(()=>{
+    Storage.prototype.setItem=()=>{throw new DOMException('Quota exceeded','QuotaExceededError')};
+  });
+  await page.reload();
+  await expect(page.locator('#storage')).toContainText('Browser storage is unavailable');
+  await page.getByRole('button',{name:/Add (?:one )?Brown sandwich bread 700 g to trolley/}).click();
+  await expect(page.locator('#basket-count')).toHaveText('1 item');
+  await expect(page.locator('#storage')).toContainText('Your lists will last until this page is closed');
+});
+
