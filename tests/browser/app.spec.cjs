@@ -275,7 +275,7 @@ test('keeps the recovery warning visible when saved JSON is corrupt',async({page
 });
 
 test('remains usable when browser storage reads and writes are blocked',async({page})=>{
-  await page.evaluate(()=>{
+  await page.addInitScript(()=>{
     Storage.prototype.getItem=()=>{throw new DOMException('Blocked','SecurityError')};
     Storage.prototype.setItem=()=>{throw new DOMException('Blocked','SecurityError')};
   });
@@ -287,7 +287,7 @@ test('remains usable when browser storage reads and writes are blocked',async({p
 });
 
 test('keeps the shopping session usable and warns when storage writes fail',async({page})=>{
-  await page.evaluate(()=>{
+  await page.addInitScript(()=>{
     Storage.prototype.setItem=()=>{throw new DOMException('Quota exceeded','QuotaExceededError')};
   });
   await page.reload();
