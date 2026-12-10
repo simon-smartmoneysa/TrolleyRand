@@ -18,9 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.12.0
-      - name: Generate lockfile from pinned development dependencies
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Install exact locked dependencies
+      - name: Install committed locked dependencies
         run: npm ci
       - run: node --version
       - run: npm test
