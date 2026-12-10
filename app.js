@@ -11,6 +11,7 @@ const el=id=>document.getElementById(id);
 const money=c=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(c/100);
 const lowestAvailable=prices=>prices.filter(Number.isSafeInteger).reduce((best,value)=>best===null||value<best?value:best,null);
 const storageKey='trolleyrand.demo.v2';
+let storageRecoveryNotice='';
 
 function activeList(){return shoppingLists.find(item=>item.id===activeListId)||shoppingLists[0]}
 function validItems(entries){
@@ -25,7 +26,9 @@ function save(){
       activeListId,
       lists:shoppingLists.map(item=>({id:item.id,name:item.name,items:[...item.items],budget:item.budget}))
     }));
-    el('storage').textContent='Your demo lists are saved only in this browser.';
+    el('storage').textContent=storageRecoveryNotice
+      ?storageRecoveryNotice+' Your new list is saved only in this browser.'
+      :'Your demo lists are saved only in this browser.';
   }catch{el('storage').textContent='Browser storage is unavailable. Your lists will last until this page is closed.'}
 }
 function load(){
@@ -49,7 +52,8 @@ function load(){
   }catch{
     shoppingLists=[{id:'list-1',name:'My shopping list',items:new Map(),budget:''}];
     activeListId='list-1';list=shoppingLists[0].items;
-    el('storage').textContent='Could not restore the previous demo lists.';
+    storageRecoveryNotice='Could not restore the previous demo lists. A new list has been started.';
+    el('storage').textContent=storageRecoveryNotice;
   }
 }
 function renderListManager(){
