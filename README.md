@@ -2,41 +2,53 @@
 
 Private development project for [trolleyrand.co.za](https://trolleyrand.co.za).
 
-## Development workflow
-**Local first → private staging → explicitly approved production.**
-See [the local-first development workflow](docs/LOCAL_FIRST_DEVELOPMENT.md).
-- Make changes on a short-lived feature/fix branch.
-- Run the app on loopback-only `http://127.0.0.1:4173` and test locally.
-- Run Node and Playwright checks.
-- Open a pull request into `staging`; GitHub Actions must pass before merge.
-- Cloudflare Pages deploys the `staging` branch only after an approved merge.
-- Existing hash-based preview URLs are protected by Cloudflare Access. The stable staging hostname is **not yet locked**; draft PR #6 adds administrator authentication, which must pass CI and be deployed with encrypted Cloudflare secrets before staging can be described as private.
-- `main` is production/release-only and requires explicit user approval.
-Do not work directly on `staging` for routine feature development. Do not publish preview URLs or share staging links.
+## Current development workflow
+
+**Local-first development is the active workflow.** Run and test the application on your own computer using `http://127.0.0.1:4173`. GitHub Actions provides automated checks for pull requests targeting `staging`.
+
+- Make changes on a short-lived feature/fix branch based on `staging`.
+- Run the app locally on loopback only.
+- Run unit tests, browser tests and the dependency audit.
+- Open a pull request into `staging`; review the diff and wait for CI to pass.
+- Keep `main` release-only. Do not merge to `main`, deploy, change DNS or spend money without explicit user approval.
+- Hosted staging and production deployment are not current tasks. Historical hosting configuration in the repository is reference material only; do not treat it as an instruction to configure a hosting provider.
 
 ## Current prototype
-The staging branch contains a browser-based grocery shopping demo with a fictional catalogue of 30 products, three fictional demo stores, search and category filters, multiple browser-local shopping lists, quantity controls, budget tracking, single-store and split-basket comparisons, and pack-size comparisons.
+
+The `staging` branch contains a browser-based grocery shopping demo with a fictional catalogue of 30 products, three fictional demo stores, search and category filters, multiple browser-local shopping lists, quantity controls, budget tracking, single-store and split-basket comparisons, and pack-size comparisons.
+
 **All products, retailers and prices are fictional. They are not retailer offers or current market prices.** Lists are stored in this browser only; there are no accounts or cloud sync.
 
 ## Run locally
-Requires Node.js 20+ and Python 3 for the optional static server. Install the local Pages runtime and browser-test tools with `npm install --no-save wrangler @playwright/test`.
+
+Requires Node.js 22.12+ and Python 3 for the optional static server. Install the pinned development tools once with:
+
+```bash
+npm install
+```
+
+Start the local app:
+
 ```bash
 npm run dev
 ```
+
 Open http://127.0.0.1:4173. The server binds only to loopback, so it is not exposed to your LAN or the public internet by default. Stop it with Ctrl+C.
+
 Run unit tests with `npm test`. For browser tests, copy `.dev.vars.example` to `.dev.vars`, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The example credentials are for local tests only.
-After installing the local tools once, install Chromium with `npx playwright install chromium` and run `npm run test:browser`.
+
+The exact development-tool versions and dependency graph are pinned in package.json and package-lock.json. CI installs directly from the committed lockfile using npm ci and uploads the audit report, dependency tree and lockfile as a build artifact.
 
 ## Database preparation
+
 A first Supabase schema and row-level-security migration is prepared under `supabase/migrations/`. It is not applied; no Supabase project or accounts have been created. See [the database security design](docs/DATABASE_SECURITY_DESIGN.md).
 
 ## Data-provider rights review
+
 See [the data-provider review](docs/DATA_PROVIDER_REVIEW.md). No provider is cleared for integration; the app continues to use synthetic data only.
 
-## Cloudflare staging
-Cloudflare Pages project `trolleyrand-staging` deploys the Git `staging` branch. Staging and preview URLs must be protected by Cloudflare Access before being shared. See [the staging security setup](docs/CLOUDFLARE_STAGING_SETUP.md). The root `_headers` file provides response security headers, including noindex; these headers are not access control.
-
 ## Release and data safeguards
+
 - No production release is approved.
 - No live payments, user accounts, retailer integrations or unlicensed data.
 - Do not scrape retailer websites or apps without permission.

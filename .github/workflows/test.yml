@@ -17,9 +17,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.12.0
+      - name: Install committed locked dependencies
+        run: npm ci
+      - run: node --version
       - run: npm test
-      - run: npm install --no-save @playwright/test wrangler
+      - name: Capture dependency audit report
+        run: npm audit --json > npm-audit.json || true
+      - name: Capture resolved dependency versions
+        run: npm ls --all --json > npm-dependency-tree.json || true
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: |
+            npm-audit.json
+            npm-dependency-tree.json
+            package-lock.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Enforce a clean dependency audit
+        run: npm audit --audit-level=low
       - run: npx playwright install chromium
       - run: printf 'STAGING_ADMIN_USER=ci-admin\nSTAGING_ADMIN_PASSWORD=ci-only-test-password\n' > .dev.vars
       - run: npx playwright test --reporter=line
