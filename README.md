@@ -37,7 +37,7 @@ Open http://127.0.0.1:4173. The server binds only to loopback, so it is not expo
 
 Run unit tests with `npm test`. For browser tests, copy `.dev.vars.example` to `.dev.vars`, install Chromium with `npx playwright install chromium`, then run `npm run test:browser`. The example credentials are for local tests only.
 
-The exact development-tool versions are pinned in `package.json`. CI creates a lockfile from those pinned versions, installs from that lockfile, and uploads the lockfile with the audit report.
+The exact development-tool versions and dependency graph are pinned in package.json and package-lock.json. CI installs directly from the committed lockfile using npm ci and uploads the audit report, dependency tree and lockfile as a build artifact.
 
 ## Database preparation
 
